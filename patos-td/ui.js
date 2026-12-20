@@ -205,7 +205,7 @@ function cycleSpeed() { if (!G || G.over) return; G.speed = G.speed % 3 + 1; SFX
 function togglePause() {
   if (!G || G.over) return;
   G.paused = !G.paused; updateControls();
-  if (G.paused) showPanel('PAUSA', 'El estanque espera tranquilo...', [['Continuar', togglePause], ['Menú', showMenu]]);
+  if (G.paused) showPanel('PAUSA', `Ronda ${G.round} · ${G.map.name} · ${G.diff.name}`, [['▶ Continuar', togglePause], ['↻ Reiniciar', () => { hidePanel(); newGame(G.mapIdx, G.diffIdx); }], ['🏠 Menú', showMenu]], 'pause');
   else hidePanel();
 }
 
@@ -405,7 +405,7 @@ function renderInfo(kind, from) {
 document.querySelectorAll('[data-info]').forEach(b => b.addEventListener('click', () => { SFX.init(); SFX.play('buy'); renderInfo(b.dataset.info); }));
 
 /* ---------- Ajustes (se guardan en el navegador) ---------- */
-const SETTINGS = Object.assign({ muteAll: false, master: 0.8, music: true, musicVol: 0.6, sfxVol: 0.8, tips: true, confetti: true, autoStart: false }, loadSettings());
+const SETTINGS = Object.assign({ muteAll: false, master: 0.8, music: true, musicVol: 0.6, sfxVol: 0.8, gameMusic: true, tips: true, confetti: true, autoStart: false }, loadSettings());
 function loadSettings() { try { return JSON.parse(localStorage.getItem('patosTD_settings')) || {}; } catch (e) { return {}; } }
 function saveSettings() { try { localStorage.setItem('patosTD_settings', JSON.stringify(SETTINGS)); } catch (e) { /* sin almacenamiento */ } }
 function applyAudio() {
@@ -431,7 +431,8 @@ function renderSettings() {
       ${row(m ? '🔇' : '🔊', 'Sonido general', sw('muteAll', true))}
       ${row('🎚️', 'Volumen general', sl('master'), m)}
       ${row('🎵', 'Música del menú', sw('music'), m)}
-      ${row('🎶', 'Volumen de la música', sl('musicVol'), m || !SETTINGS.music)}
+      ${row('🥁', 'Música en partida', sw('gameMusic'), m)}
+      ${row('🎶', 'Volumen de la música', sl('musicVol'), m || (!SETTINGS.music && !SETTINGS.gameMusic))}
       ${row('💥', 'Volumen de efectos', sl('sfxVol'), m)}
     </div>
     <div class="setcard" style="--i:1"><h3>🎮 JUEGO</h3>

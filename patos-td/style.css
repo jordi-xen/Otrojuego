@@ -426,3 +426,45 @@ button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
 #mText { font-size: 19px; color: #5a3a1a; margin-bottom: 22px; font-weight: 500; }
 #mBtns { display: flex; gap: 16px; justify-content: center; }
 #mBtns .btn { font-size: 26px; padding: 8px 26px; }
+
+/* ---------- Dopamina en partida ---------- */
+#combo { position: absolute; left: 18px; top: 122px; z-index: 6; pointer-events: none; display: flex; align-items: baseline; gap: 8px;
+  opacity: 0; transform: scale(.4) rotate(-8deg); transition: opacity .25s, transform .3s cubic-bezier(.2,1.6,.4,1), left .3s cubic-bezier(.2,1.2,.4,1); --h: 50deg; }
+#board.upgl #combo { left: 338px; }
+#combo.on { opacity: 1; transform: scale(1) rotate(-6deg); }
+#combo b { font: 50px/1 'Lilita One', sans-serif; color: hsl(var(--h), 100%, 60%); --o: 4px; --sh: #2a0a00; font-variant-numeric: tabular-nums;
+  text-shadow: -4px -4px 0 #2a0a00, 4px -4px 0 #2a0a00, -4px 4px 0 #2a0a00, 4px 4px 0 #2a0a00, 0 -4px 0 #2a0a00, 0 4px 0 #2a0a00, -4px 0 0 #2a0a00, 4px 0 0 #2a0a00, 0 8px 0 rgba(0,0,0,.35); }
+#combo span { font: 26px/1 'Lilita One', sans-serif; color: #fff;
+  text-shadow: -3px -3px 0 #2a0a00, 3px -3px 0 #2a0a00, -3px 3px 0 #2a0a00, 3px 3px 0 #2a0a00, 0 5px 0 rgba(0,0,0,.35); }
+#combo.tick b { animation: comboTick .18s ease-out; display: inline-block; }
+#combo.mile { animation: comboMile .6s cubic-bezier(.2,1.6,.4,1); }
+@keyframes comboTick { 40% { transform: scale(1.22); } }
+@keyframes comboMile { 30% { transform: scale(1.6) rotate(4deg); filter: drop-shadow(0 0 18px #fff36b); } }
+
+#bossbar { position: absolute; left: 50%; top: 14px; z-index: 6; width: 440px; transform: translate(-50%, -140%); transition: transform .45s cubic-bezier(.2,1.4,.4,1); pointer-events: none; --k: 1; }
+#bossbar.on { transform: translate(-50%, 0); }
+.bb-name { text-align: center; font: 26px/1 'Lilita One', sans-serif; color: #ff5a4e; margin-bottom: 4px; letter-spacing: 1px;
+  text-shadow: -3px -3px 0 #3a0000, 3px -3px 0 #3a0000, -3px 3px 0 #3a0000, 3px 3px 0 #3a0000, 0 5px 0 rgba(0,0,0,.35); }
+.bb-track { position: relative; height: 28px; border-radius: 99px; background: #3a1010; border: 4px solid #1d0505; box-shadow: 0 4px 0 rgba(0,0,0,.35), inset 0 3px 6px rgba(0,0,0,.5); overflow: hidden; }
+.bb-track s, .bb-track i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--k) * 100%); border-radius: 99px; }
+.bb-track s { background: #fff3c4; transition: width .7s .25s ease-out; }
+.bb-track i { background: linear-gradient(#ff8a6e, #e5261b 60%, #b3140c); transition: width .12s;
+  box-shadow: inset 0 4px 0 rgba(255,255,255,.35); }
+.bb-track i::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, rgba(255,255,255,.14) 0 10px, transparent 10px 20px); animation: bbStripes .8s linear infinite; }
+@keyframes bbStripes { to { background-position: 28px 0; } }
+.bb-skull { position: absolute; right: -2px; top: 50%; transform: translateY(-50%); font-size: 30px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)); }
+#bossbar.hit .bb-track { animation: bbHit .15s; }
+@keyframes bbHit { 50% { transform: translateX(-3px); filter: brightness(1.6); } }
+
+#vig { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; box-shadow: inset 0 0 120px 30px rgba(255,20,0,.75); }
+#vig.hit { animation: vigHit .5s ease-out; }
+#vig.low { animation: vigLow 1.1s ease-in-out infinite; }
+#vig.low.hit { animation: vigHit .5s ease-out, vigLow 1.1s .5s ease-in-out infinite; }
+@keyframes vigHit { 0% { opacity: .95; } 100% { opacity: 0; } }
+@keyframes vigLow { 50% { opacity: .55; } }
+
+.flycoin { position: absolute; z-index: 8; font-size: 30px; pointer-events: none; filter: drop-shadow(0 3px 0 rgba(0,0,0,.45)); will-change: transform; }
+#upg.flashup { animation: upgFlash .45s ease-out; }
+@keyframes upgFlash { 30% { filter: brightness(1.35) drop-shadow(0 0 14px #ffe66b); } }
+#modal.pause #mBtns { flex-direction: column; align-items: center; gap: 12px; }
+#modal.pause #mBtns .btn { width: 300px; font-size: 30px; padding: 12px 0; }
