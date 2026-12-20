@@ -10,7 +10,9 @@ const PREVIEWS = {};
 
 /* ---------- Pantallas ---------- */
 function showScreen(id) {
+  if (curScreen !== id) { const w = document.getElementById('wipe'); if (w && w.classList) { w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); } }
   curScreen = id;
+  if (id === 'scrGame' && MENUFX.fx) MENUFX.clearFx();
   for (const s of SCREENS) $('#' + s).classList.toggle('on', s === id);
   $('#menuCv').style.visibility = id === 'scrGame' ? 'hidden' : 'visible';
   if (id === 'scrMaps') renderMaps();
@@ -273,6 +275,18 @@ $('#mute').addEventListener('click', toggleSound);
 $('#btnSound').addEventListener('click', () => { SFX.init(); toggleSound(); });
 $('#pause').addEventListener('click', togglePause);
 $('#btnPlay').addEventListener('click', () => { SFX.init(); SFX.play('quack'); showScreen('scrMaps'); });
+/* confeti en cada clic del menú y huevo dorado pulsable */
+function rootPos(ev) { const r = $('#root').getBoundingClientRect(); return { x: (ev.clientX - r.left) / r.width * 1280, y: (ev.clientY - r.top) / r.height * 720 }; }
+$('#root').addEventListener('pointerdown', ev => {
+  if (curScreen === 'scrGame') return;
+  const p = rootPos(ev);
+  if (curScreen === 'scrMenu' && ev.target.id === 'scrMenu' && Math.hypot(p.x - 640, p.y - 388) < 70) {
+    SFX.init(); SFX.play('quack'); MENUFX.eggPop = 1; MENUFX.burst(640, 380, 60, true);
+    setTimeout(() => showScreen('scrMaps'), 450); return;
+  }
+  const btn = ev.target.closest && ev.target.closest('button');
+  MENUFX.burst(p.x, p.y, btn ? 22 : 8, !!btn);
+});
 $('#btnFull').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {});
 });

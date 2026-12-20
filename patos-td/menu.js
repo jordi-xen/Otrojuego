@@ -100,11 +100,12 @@ function frontSlime(x, cx, cy, r, col, angry, t) {
 
 const MENUFX = {
   cv: null, x: null, t: 0, sky: null, scene: null, scale: 1,
-  clouds: [], smoke: [], sparkles: [], flies: [], ducklings: [], peeks: [], ripples: [],
+  clouds: [], smoke: [], sparkles: [], flies: [], ducklings: [], peeks: [], ripples: [], parts: [], eggPop: 0,
   blinkT: 2, blink: 0,
 
   init() {
     this.cv = $('#menuCv'); this.x = this.cv.getContext('2d');
+    this.fcv = $('#fxCv'); this.fx = this.fcv.getContext('2d');
     this.sky = this.paintSky();
     this.scene = this.paintScene();
     for (let i = 0; i < 6; i++) this.clouds.push({ x: rand(-200, MW), y: rand(30, 200), s: rand(0.6, 1.3), v: rand(6, 16) });
@@ -121,7 +122,9 @@ const MENUFX = {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     this.cv.width = Math.round(MW * s * dpr); this.cv.height = Math.round(MH * s * dpr);
     this.scale = this.cv.width / MW;
+    this.fcv.width = this.cv.width; this.fcv.height = this.cv.height;
   },
+  clearFx() { this.parts.length = 0; this.fx.setTransform(1, 0, 0, 1, 0, 0); this.fx.clearRect(0, 0, this.fcv.width, this.fcv.height); },
 
   paintSky() {
     const c = document.createElement('canvas'); c.width = MW; c.height = MH; const x = c.getContext('2d');
@@ -350,8 +353,19 @@ const MENUFX = {
     x.restore();
   },
 
+  burst(px, py, n = 18, big = false) {
+    const cols = ['#ffd23f', '#ff6b6b', '#4fd1ff', '#7ee03a', '#ff9f1c', '#c38bff', '#ffffff'];
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, TAU), v = rand(big ? 220 : 140, big ? 620 : 360);
+      this.parts.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (big ? 260 : 140), t: 0, max: rand(0.7, 1.4),
+        c: cols[i % cols.length], s: rand(5, big ? 13 : 9), rot: rand(0, TAU), vr: rand(-12, 12), star: Math.random() < 0.4 });
+    }
+  },
   update(dt) {
     this.t += dt; CLOCK = this.t;
+    for (const p of this.parts) { p.t += dt; p.vy += 900 * dt; p.vx *= 1 - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; }
+    this.parts = this.parts.filter(p => p.t < p.max && p.y < MH + 40);
+    if (this.eggPop > 0) this.eggPop = Math.max(0, this.eggPop - dt * 2.5);
     for (const c of this.clouds) { c.x += c.v * dt; if (c.x > MW + 200) { c.x = -260; c.y = rand(30, 200); } }
     if (Math.random() < dt * 3) this.smoke.push({ x: 357, y: 200, r: rand(10, 16), t: 0, max: rand(2.5, 3.5), vx: rand(6, 16) });
     for (const s of this.smoke) { s.t += dt; s.y -= 26 * dt; s.x += s.vx * dt; s.r += 6 * dt; }
@@ -403,7 +417,7 @@ const MENUFX = {
     // aspas del molino
     this.drawMillSails(x, 975, 210, t * 0.7);
     // el gran nido
-    this.drawNest(x, 640, 440, t);
+    x.save(); const ep = this.eggPop; x.translate(640, 440); x.scale(1 + ep * 0.12, 1 - ep * 0.08); x.translate(-640, -440); this.drawNest(x, 640, 440, t); x.restore();
     for (const s of this.sparkles) {
       const k = Math.sin(s.t / s.max * Math.PI);
       x.fillStyle = `rgba(255,255,220,${k})`; x.save(); x.translate(s.x, s.y); x.rotate(t * 2); star(x, 0, 0, 9 * k, 2 * k, 4); x.restore();
@@ -412,10 +426,10 @@ const MENUFX = {
     for (const d of this.ducklings) sideDuck(x, d.x, d.y + Math.abs(Math.sin(d.ph)) * -4, 0.32, { body: '#fff176', flip: d.v < 0, flap: Math.sin(d.ph) * 0.3 });
     // patos protagonistas
     const bob = s => Math.sin(t * 2.2 + s) * 4;
-    sideDuck(x, 150, 560 + bob(2), 0.6, { body: '#fff3d6', acc: 'chef', hold: 'bread', blink: this.blink > 0 && Math.sin(t) > 0 });
-    sideDuck(x, 1140, 560 + bob(3), 0.6, { body: '#9a7ae0', acc: 'wizard', flip: true, flap: Math.sin(t * 2) * 0.1 });
-    sideDuck(x, 430, 540 + bob(1), 0.78, { body: '#44445a', acc: 'ninja', blink: this.blink > 0, flap: Math.sin(t * 3) * 0.12 });
-    sideDuck(x, 852, 540 + bob(0), 0.78, { body: '#ffd84a', acc: 'pirate', flip: true, blink: this.blink > 0, flap: Math.sin(t * 4) * 0.15 });
+    sideDuck(x, 352, 505 + bob(2), 0.5, { body: '#fff3d6', acc: 'chef', hold: 'bread', blink: this.blink > 0 && Math.sin(t) > 0 });
+    sideDuck(x, 935, 500 + bob(3), 0.5, { body: '#9a7ae0', acc: 'wizard', flip: true, flap: Math.sin(t * 2) * 0.1 });
+    sideDuck(x, 470, 548 + bob(1), 0.78, { body: '#44445a', acc: 'ninja', blink: this.blink > 0, flap: Math.sin(t * 3) * 0.12 });
+    sideDuck(x, 812, 548 + bob(0), 0.78, { body: '#ffd84a', acc: 'pirate', flip: true, blink: this.blink > 0, flap: Math.sin(t * 4) * 0.15 });
     // ondas del agua
     for (const r of this.ripples) {
       const k = r.t / r.max; x.globalAlpha = (1 - k) * 0.7; x.strokeStyle = '#fff'; x.lineWidth = 2;
@@ -431,5 +445,17 @@ const MENUFX = {
       x.fillStyle = '#333'; x.fillRect(-4, -1, 8, 2); x.restore();
     }
   },
-  frame(dt) { this.update(Math.min(dt, 0.05)); this.draw(); if (curScreen === 'scrMenu') drawMedals(); },
+  drawParts() {
+    const x = this.fx;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.fcv.width, this.fcv.height);
+    x.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    for (const p of this.parts) {
+      x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.globalAlpha = Math.min(1, (p.max - p.t) * 3);
+      x.fillStyle = p.c;
+      if (p.star) star(x, 0, 0, p.s, p.s * 0.45, 5); else x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      x.restore();
+    }
+    x.globalAlpha = 1;
+  },
+  frame(dt) { this.update(Math.min(dt, 0.05)); this.draw(); this.drawParts(); if (curScreen === 'scrMenu') drawMedals(); },
 };
