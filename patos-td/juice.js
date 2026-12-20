@@ -48,6 +48,52 @@ function checkGfx() {
   else if (curScreen !== 'scrGame' && typeof MENUFX !== 'undefined' && MENUFX.scene && canvasLost(MENUFX.scene)) rebuildGfx();
 }
 if (typeof cv !== 'undefined') watchCanvas(cv);
+
+/* Los dibujos fijos (mapa, escenario del menú, miniaturas) se convierten en imágenes normales.
+   Un lienzo puede «perderse» si el navegador anda justo de memoria gráfica; una imagen no:
+   el navegador la vuelve a cargar solo. Además libera memoria de la tarjeta gráfica. */
+function stabilize(obj, key) {
+  const c = obj && obj[key];
+  if (!c || !c.toBlob || typeof Image === 'undefined' || typeof URL === 'undefined') return;
+  try {
+    c.toBlob(b => {
+      if (!b) return;
+      const img = new Image(), url = URL.createObjectURL(b);
+      img.onload = () => {
+        if (obj[key] !== c) { URL.revokeObjectURL(url); return; }
+        obj[key] = img; c.width = 0; c.height = 0; // libera el lienzo
+      };
+      img.src = url;
+    });
+  } catch (e) { /* si falla, se sigue usando el lienzo */ }
+}
+function canvasToImg(c, cls) {
+  try {
+    const img = new Image(); img.src = c.toDataURL(); img.className = cls; img.draggable = false; img.alt = '';
+    if (c.id) img.id = c.id;
+    c.replaceWith(img);
+  } catch (e) { /* se queda el lienzo */ }
+}
+const _renderBg = renderBg;
+// solo el mapa de la partida (las miniaturas de los mapas guardan su lienzo en otro sitio)
+renderBg = function (map, cw, ch) { const r = _renderBg(map, cw, ch); if (cw === W * 2) stabilize(r, 'canvas'); return r; };
+if (typeof MENUFX !== 'undefined') {
+  const _ps = MENUFX.paintScene.bind(MENUFX), _pk = MENUFX.paintSky.bind(MENUFX);
+  MENUFX.paintScene = function () { const c = _ps(); setTimeout(() => stabilize(MENUFX, 'scene'), 0); return c; };
+  MENUFX.paintSky = function () { const c = _pk(); setTimeout(() => stabilize(MENUFX, 'sky'), 0); return c; };
+  if (MENUFX.scene) { stabilize(MENUFX, 'scene'); stabilize(MENUFX, 'sky'); }
+}
+const _buildShop = buildShop;
+buildShop = function () {
+  _buildShop();
+  if (document.querySelectorAll) document.querySelectorAll('#shop .card canvas').forEach(c => canvasToImg(c, 'cimg'));
+};
+const _renderUpg = renderUpg;
+renderUpg = function () {
+  _renderUpg();
+  const c = document.getElementById && document.getElementById('portrait');
+  if (c && c.tagName === 'CANVAS') canvasToImg(c, 'pimg');
+};
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkGfx, 120); });
 
 /* ---------- 2. Dibujo: fondo limpio cada fotograma + efectos nuevos ---------- */
