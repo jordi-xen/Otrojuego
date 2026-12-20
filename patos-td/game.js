@@ -38,9 +38,11 @@ const SFX = {
     try {
       this.ac = new (window.AudioContext || window.webkitAudioContext)();
       this.master = this.ac.createGain(); this.master.gain.value = 0.45; this.master.connect(this.ac.destination);
+      this.bus = this.ac.createGain(); this.bus.connect(this.master);   // bus de efectos (volumen propio)
       const len = this.ac.sampleRate * 0.5; this.noise = this.ac.createBuffer(1, len, this.ac.sampleRate);
       const d = this.noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     } catch (e) { this.ac = null; }
+    if (this.ac && typeof onAudioReady === 'function') onAudioReady();
   },
   tone(type, f1, f2, dur, vol, delay = 0, filter = 0) {
     const ac = this.ac, t = ac.currentTime + delay;
@@ -49,14 +51,14 @@ const SFX = {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     let n = o;
     if (filter) { const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = filter; f.Q.value = 3; o.connect(f); n = f; }
-    n.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.02);
+    n.connect(g); g.connect(this.bus); o.start(t); o.stop(t + dur + 0.02);
   },
   burst(dur, vol, freq) {
     const ac = this.ac, t = ac.currentTime;
     const s = ac.createBufferSource(); s.buffer = this.noise;
     const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(80, t + dur);
     const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f); f.connect(g); g.connect(this.master); s.start(t); s.stop(t + dur);
+    s.connect(f); f.connect(g); g.connect(this.bus); s.start(t); s.stop(t + dur);
   },
   play(n) {
     if (!this.on || !this.ac) return;
@@ -505,7 +507,7 @@ function endRound() {
     showPanel('¡VICTORIA!', `Has resistido las ${WIN_ROUND} rondas en ${G.map.name} (${G.diff.name}). ¿Te atreves con el modo libre?`,
       [['Modo libre', () => { G.freeplay = true; hidePanel(); }], ['Menú', showMenu]], 'win');
   } else {
-    if (ROUND_TIPS[G.round + 1]) toast(ROUND_TIPS[G.round + 1], 6);
+    if (ROUND_TIPS[G.round + 1] && (typeof SETTINGS === 'undefined' || SETTINGS.tips)) toast(ROUND_TIPS[G.round + 1], 6);
     if (G.auto) G.autoT = 0.8;
   }
   updateControls();
