@@ -526,7 +526,7 @@ function spawnEnemy(type, dist, camo, spdMult) {
   const hpMul = T.boss && G.round > 40 ? 1 + (G.round - 40) * 0.2 : 1;
   const e = {
     id: G.nextId++, type, T, hp: T.hp * hpMul, maxHp: T.hp * hpMul, dist: Math.max(0, dist), camo: !!camo && !T.boss,
-    frozen: 0, perma: false, permaT: 0, slowT: 0, slowF: 1, burnT: 0, burnDps: 0, burnAcc: 0, flash: 0,
+    frozen: 0, frzImm: 0, perma: false, permaT: 0, slowT: 0, slowF: 1, burnT: 0, burnDps: 0, burnAcc: 0, flash: 0,
     wob: Math.random() * 6, spdMult: spdMult || (G.round > 30 ? 1 + (G.round - 30) * 0.02 : 1), x: 0, y: 0, ang: 0, dead: false,
   };
   const p = posAt(e.dist); e.x = p.x; e.y = p.y; e.ang = p.ang;
@@ -552,7 +552,12 @@ function kill(e, overflow, src) {
 function obliterate(e) { e.dead = true; G.money += DEATHS[e.type]; popFx(e); }
 function applyFreeze(e, t, perma) {
   if (e.T.boss) applySlow(e, 0.5, t);
-  else { e.frozen = Math.max(e.frozen, t); if (perma) e.perma = true; }
+  else {
+    // no se puede volver a congelar a una plaga ya congelada ni justo después de descongelarse:
+    // así nunca se queda parada para siempre (antes podía bloquear la ronda)
+    if (e.frozen > 0 || e.frzImm > 0) return;
+    e.frozen = t; if (perma) e.perma = true;
+  }
 }
 function applySlow(e, f, t) {
   if (e.T.boss) f = 1 - (1 - f) / 2;
@@ -571,7 +576,10 @@ function updateEnemies(dt) {
   for (let i = 0; i < G.enemies.length; i++) {
     const e = G.enemies[i]; if (e.dead) continue;
     const v = enemySpeed(e);
-    if (e.frozen > 0) { e.frozen -= dt; if (e.frozen <= 0 && e.perma) { e.permaT = 2.5; e.perma = false; } }
+    if (e.frozen > 0) {
+      e.frozen -= dt;
+      if (e.frozen <= 0) { e.frzImm = 1.2; if (e.perma) { e.permaT = 2.5; e.perma = false; } }
+    } else if (e.frzImm > 0) e.frzImm -= dt;
     if (e.slowT > 0) { e.slowT -= dt; if (e.slowT <= 0) e.slowF = 1; }
     if (e.permaT > 0) e.permaT -= dt;
     if (e.flash > 0) e.flash -= dt;
