@@ -277,7 +277,6 @@ $('#spd').addEventListener('click', cycleSpeed);
 $('#auto').addEventListener('click', () => { if (!G) return; G.auto = !G.auto; if (G.auto && !G.roundActive && G.round > 0) G.autoT = 0.5; updateControls(); });
 function toggleSound() { SETTINGS.muteAll = !SETTINGS.muteAll; saveSettings(); applyAudio(); if (curScreen === 'scrSettings') renderSettings(); }
 $('#mute').addEventListener('click', toggleSound);
-$('#btnSound').addEventListener('click', () => { SFX.init(); toggleSound(); });
 $('#pause').addEventListener('click', togglePause);
 $('#btnPlay').addEventListener('click', () => { SFX.init(); SFX.play('quack'); showScreen('scrMaps'); });
 /* confeti en cada clic del menú y huevo dorado pulsable */
@@ -291,9 +290,6 @@ $('#root').addEventListener('pointerdown', ev => {
   }
   const btn = ev.target.closest && ev.target.closest('button');
   MENUFX.burst(p.x, p.y, btn ? 22 : 8, !!btn);
-});
-$('#btnFull').addEventListener('click', () => {
-  if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {});
 });
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { SFX.play('sell'); showScreen(b.dataset.go); }));
 window.addEventListener('keydown', ev => {
@@ -420,7 +416,7 @@ function applyAudio() {
   }
   MUSIC.update();
   const ic = SETTINGS.muteAll ? '🔇' : '🔊';
-  $('#mute').textContent = ic; $('#btnSound').textContent = ic;
+  $('#mute').textContent = ic;
 }
 function onAudioReady() { applyAudio(); }
 function setSetting(k, v) { SETTINGS[k] = v; saveSettings(); applyAudio(); }
