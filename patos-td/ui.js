@@ -3,7 +3,7 @@
    PATOS EN GUARDIA — interfaz, pantallas y entrada
    ========================================================= */
 const UI = {};
-const SCREENS = ['scrMenu', 'scrMaps', 'scrDiff', 'scrGame'];
+const SCREENS = ['scrMenu', 'scrMaps', 'scrDiff', 'scrGame', 'scrInfo'];
 const LEVEL_COL = { Principiante: '#57c214', Intermedio: '#f5a300', Experto: '#ef3b2c' };
 let curScreen = 'scrMenu', menuMap = 0, infoKey = '', abKey = '', tipKey = '', toastTimer = null, bannerTimer = null, dragDef = null, wasPlacing = null;
 const PREVIEWS = {};
@@ -15,6 +15,7 @@ function showScreen(id) {
   $('#menuCv').style.visibility = id === 'scrGame' ? 'hidden' : 'visible';
   if (id === 'scrMaps') renderMaps();
   if (id === 'scrDiff') renderDiff();
+  if (id === 'scrMenu') renderProg();
 }
 function preview(m) { return PREVIEWS[m.id] || (PREVIEWS[m.id] = renderBg(m, 672, 448).canvas); }
 function renderMaps() {
@@ -289,6 +290,104 @@ window.addEventListener('keydown', ev => {
   else if ((ev.key === 'x' || ev.key === 'X') && G.sel) upgrade(G.sel, 1);
 });
 
+/* ---------- Progreso: nivel, experiencia y huevos dorados ---------- */
+function loadProg() { try { return JSON.parse(localStorage.getItem('patosTD_prog')) || { xp: 0, eggs: 0 }; } catch (e) { return { xp: 0, eggs: 0 }; } }
+function saveProg(p) { try { localStorage.setItem('patosTD_prog', JSON.stringify(p)); } catch (e) { /* sin almacenamiento */ } }
+function lvlInfo(xp) { let lvl = 1, need = 100, left = xp; while (left >= need) { left -= need; lvl++; need = 100 + (lvl - 1) * 60; } return { lvl, cur: left, need }; }
+function addXP(n) { const p = loadProg(); p.xp += n; saveProg(p); }
+function addEggs(n) { const p = loadProg(); p.eggs += n; saveProg(p); }
+function renderProg() {
+  const p = loadProg(), L = lvlInfo(p.xp);
+  $('#lvlNum').textContent = L.lvl;
+  $('#xpTxt').textContent = `${L.cur} / ${L.need}`;
+  $('#goldEggs').textContent = p.eggs;
+  requestAnimationFrame(() => { $('#xpFill').style.width = (L.cur / L.need * 100) + '%'; });
+}
+
+/* ---------- Medallones del menú (dibujos animados en canvas) ---------- */
+function drawMedals() {
+  document.querySelectorAll('.mcv').forEach(c => {
+    const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
+    if (c.dataset.draw === 'duck') {
+      sideDuck(x, 96, 200 + Math.sin(CLOCK * 3) * 3, 1.25, { body: '#ffd84a', acc: 'ninja', flap: Math.sin(CLOCK * 5) * 0.15 });
+    } else {
+      frontSlime(x, 74, 196, 46, '#b36bff', true, CLOCK * 5);
+      frontSlime(x, 150, 206, 40, '#4fb3ff', true, CLOCK * 5 + 2);
+    }
+  });
+}
+
+/* ---------- Fichas: patos, plagas, récords, ayuda ---------- */
+const ENEMY_INFO = {
+  g: 'La plaga más débil. Un solo golpe y adiós.',
+  b: 'Al explotar suelta una gotita.',
+  m: 'Rápida y escurridiza. Se convierte en burbuja.',
+  q: 'Muy veloz. Al caer suelta una medusa.',
+  L: 'Aguanta varios golpes y se divide en dos burbujas.',
+  C: 'Su caparazón solo se rompe con explosiones o magia.',
+  S: 'JEFE · Ronda 20. Duro como una piedra y suelta caracoles.',
+  G: 'JEFE FINAL · Ronda 40. La pesadilla del estanque.',
+};
+function renderInfo(kind) {
+  const body = $('#infoBody'), title = $('#infoTitle'); body.innerHTML = '';
+  if (kind === 'patos') {
+    title.textContent = 'LOS PATOS';
+    const g = document.createElement('div'); g.className = 'dex'; body.append(g);
+    TOWERS.forEach((d, i) => {
+      const card = document.createElement('div'); card.className = 'dexcard'; card.style.setProperty('--i', i);
+      const c = document.createElement('canvas'); c.width = 300; c.height = 224;
+      const x = c.getContext('2d'); x.scale(2, 2); drawDuck(x, 75, 60, -Math.PI / 2 + 0.4, d, d.water ? 1.6 : 2.3);
+      card.append(c);
+      const b = d.base, chips = [`<span class="chip">🪙 ${price(d.cost)}</span>`];
+      if (b.camo) chips.push('<span class="chip g">👁️ Camuflados</span>');
+      if (b.armor) chips.push('<span class="chip r">🛡️ Caparazones</span>');
+      if (d.water) chips.push('<span class="chip b">🌊 Agua</span>');
+      card.insertAdjacentHTML('beforeend', `<h4>${d.name}</h4><p>${d.desc}</p><div class="chips">${chips.join('')}</div>`);
+      g.append(card);
+    });
+  } else if (kind === 'plagas') {
+    title.textContent = 'LAS PLAGAS';
+    const g = document.createElement('div'); g.className = 'dex'; body.append(g);
+    Object.entries(ENEMIES).forEach(([k, T], i) => {
+      const card = document.createElement('div'); card.className = 'dexcard'; card.style.setProperty('--i', i);
+      const c = document.createElement('canvas'); c.width = 300; c.height = 224;
+      const x = c.getContext('2d'); x.scale(2, 2);
+      const sc = Math.min(2.2, 40 / T.r);
+      x.translate(75, 58); x.scale(sc, sc);
+      drawEnemy(x, { T, type: k, x: 0, y: 0, wob: i, frozen: 0, camo: false, ang: 0, hp: T.hp, maxHp: T.hp, slowT: 0, permaT: 0, burnT: 0, flash: 0 });
+      card.append(c);
+      const chips = [`<span class="chip">❤️ ${RBE[k]}</span>`, `<span class="chip b">💨 ${T.spd}</span>`];
+      if (T.armored) chips.push('<span class="chip r">🛡️ Acorazado</span>');
+      if (T.boss) chips.push('<span class="chip p">👑 Jefe</span>');
+      card.insertAdjacentHTML('beforeend', `<h4>${T.name}</h4><p>${ENEMY_INFO[k] || ''}</p><div class="chips">${chips.join('')}</div>`);
+      g.append(card);
+    });
+  } else if (kind === 'records') {
+    title.textContent = 'RÉCORDS';
+    let h = `<table class="rectab"><tr><th></th>${DIFFS.map(d => `<th>${d.name.toUpperCase()}</th>`).join('')}</tr>`;
+    let wins = 0;
+    for (const m of MAPS) {
+      h += `<tr><td>${m.name}</td>${DIFFS.map((_, i) => { const b = getBest(m.id, i); if (b >= WIN_ROUND) wins++; return `<td class="${b >= WIN_ROUND ? 'won' : ''}">${b >= WIN_ROUND ? '🏆 ' : ''}${b || '—'}</td>`; }).join('')}</tr>`;
+    }
+    h += `</table><div class="recsum">Victorias: ${wins} / ${MAPS.length * DIFFS.length} · Supera la ronda ${WIN_ROUND} para ganar el trofeo</div>`;
+    body.innerHTML = h;
+  } else {
+    title.textContent = 'CÓMO JUGAR';
+    const cards = [
+      ['🥚 El objetivo', 'Las plagas recorren el camino para robar los huevos del nido. Cada una que llega te quita huevos. ¡Aguanta 40 rondas!'],
+      ['🦆 Coloca patos', 'Pulsa un pato de la tienda (o arrástralo) y suéltalo junto al camino. El círculo blanco indica que puedes ponerlo ahí.'],
+      ['⬆️ Mejora', 'Pulsa un pato colocado para mejorarlo. Tiene 2 rutas, pero solo una puede pasar del nivel 1.'],
+      ['⌨️ Atajos', '<kbd>1</kbd>-<kbd>8</kbd> elegir pato · <kbd>Espacio</kbd> ronda · <kbd>F</kbd> velocidad · <kbd>Z</kbd>/<kbd>X</kbd> mejorar · <kbd>P</kbd> pausa · <kbd>Esc</kbd> cancelar'],
+      ['🐌 Plagas especiales', 'Los caracoles acorazados solo caen con explosiones o magia. Las camufladas solo las ven ciertos patos.'],
+      ['⭐ Progreso', 'Cada ronda superada da experiencia para subir de nivel. Cada 10 rondas ganas un huevo dorado.'],
+    ];
+    const g = document.createElement('div'); g.className = 'help'; body.append(g);
+    cards.forEach(([t, d], i) => g.insertAdjacentHTML('beforeend', `<div class="helpcard" style="--i:${i}"><h4>${t}</h4>${d}</div>`));
+  }
+  showScreen('scrInfo');
+}
+document.querySelectorAll('[data-info]').forEach(b => b.addEventListener('click', () => { SFX.init(); SFX.play('buy'); renderInfo(b.dataset.info); }));
+
 /* ---------- Escalado: todo cabe en la ventana, sin scroll ---------- */
 function fit() {
   const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
@@ -304,5 +403,5 @@ window.addEventListener('resize', fit);
 MENUFX.init();
 fit();
 showScreen('scrMenu');
-document.fonts?.ready.then(() => { infoKey = ''; });
+document.fonts?.ready.then(() => { infoKey = ''; MENUFX.scene = MENUFX.paintScene(); });
 requestAnimationFrame(frame);
