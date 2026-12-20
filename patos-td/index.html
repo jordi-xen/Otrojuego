@@ -15,30 +15,40 @@
 
   <!-- ===== MENÚ PRINCIPAL ===== -->
   <section id="scrMenu" class="screen on">
-    <!-- barra superior: nivel + experiencia + huevos dorados -->
+    <!-- progreso: nivel + experiencia + huevos dorados -->
     <div class="topbar">
       <div class="lvlbadge"><span id="lvlNum">1</span></div>
       <div class="xpbar"><i id="xpFill"></i><b id="xpTxt">0 / 100</b></div>
       <div class="goldegg">🥚<b id="goldEggs">0</b></div>
     </div>
+    <div class="tools">
+      <button class="toolbtn" id="btnSound" title="Sonido">🔊</button>
+      <button class="toolbtn" id="btnFull" title="Pantalla completa">⛶</button>
+    </div>
     <div class="logo">
       <div class="logo-top"><span style="--i:0">P</span><span style="--i:1">A</span><span style="--i:2">T</span><span style="--i:3">O</span><span style="--i:4">S</span></div>
       <div class="ribbon"><span>EN GUARDIA</span></div>
     </div>
-    <!-- columna izquierda -->
-    <div class="sidecol">
-      <button class="sidebtn" id="btnSound" title="Sonido">🔊</button>
-      <button class="sidebtn" id="btnFull" title="Pantalla completa">⛶</button>
-      <button class="sidebtn gold" data-info="records" title="Récords">🏆</button>
+    <div class="eggtip">¡Pulsa el huevo dorado!</div>
+
+    <!-- poste de señales izquierdo -->
+    <div class="signpost left">
+      <div class="post"></div>
+      <button class="plank" data-info="patos" style="--r:-5deg;--d:0s"><span class="pin"><canvas class="mcv" data-draw="duck" width="220" height="220"></canvas></span><b>PATOS</b></button>
+      <button class="plank" data-info="plagas" style="--r:4deg;--d:.4s"><span class="pin"><canvas class="mcv" data-draw="slime" width="220" height="220"></canvas></span><b>PLAGAS</b></button>
     </div>
-    <!-- medallones inferiores -->
-    <nav class="medals">
-      <button class="medal-btn" data-info="patos"><span class="disc"><canvas class="mcv" data-draw="duck" width="220" height="220"></canvas></span><span class="plate">PATOS</span></button>
-      <button class="medal-btn" data-info="plagas"><span class="tag">¡8 TIPOS!</span><span class="disc"><canvas class="mcv" data-draw="slime" width="220" height="220"></canvas></span><span class="plate">PLAGAS</span></button>
-      <button class="medal-btn big" id="btnPlay"><span class="disc"><span class="playtri"></span></span><span class="plate">JUGAR</span></button>
-      <button class="medal-btn" data-info="records"><span class="disc"><span class="emo">🏆</span></span><span class="plate">RÉCORDS</span></button>
-      <button class="medal-btn" data-info="ayuda"><span class="disc"><span class="emo">📖</span></span><span class="plate">AYUDA</span></button>
-    </nav>
+    <!-- poste de señales derecho -->
+    <div class="signpost right">
+      <div class="post"></div>
+      <button class="plank" data-info="records" style="--r:5deg;--d:.2s"><span class="pin emo">🏆</span><b>RÉCORDS</b></button>
+      <button class="plank" data-info="ayuda" style="--r:-4deg;--d:.6s"><span class="pin emo">📖</span><b>AYUDA</b></button>
+    </div>
+
+    <!-- gran botón de jugar -->
+    <div class="playwrap">
+      <div class="rays"></div>
+      <button id="btnPlay"><span class="shine"></span><span class="pt">¡A JUGAR!</span></button>
+    </div>
   </section>
 
   <!-- ===== FICHAS (patos, plagas, récords, ayuda) ===== -->
@@ -97,6 +107,8 @@
     </aside>
   </section>
 
+  <div id="wipe"></div>
+  <canvas id="fxCv"></canvas>
   <div id="modal" hidden>
     <div class="mpanel">
       <div class="mstars"><span>⭐</span><span>⭐</span><span>⭐</span></div>

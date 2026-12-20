@@ -86,49 +86,79 @@ button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
 .goldegg b { font: 26px/1 'Lilita One', sans-serif; color: #ffd23f;
   text-shadow: -2px -2px 0 #4a2a00, 2px -2px 0 #4a2a00, -2px 2px 0 #4a2a00, 2px 2px 0 #4a2a00; }
 
-/* columna izquierda de botones redondos */
-.sidecol { position: absolute; left: 22px; top: 130px; display: flex; flex-direction: column; gap: 16px; animation: slideRight .6s .3s cubic-bezier(.2,1.4,.4,1) both; }
-@keyframes slideRight { from { transform: translateX(-140px); } }
-.sidebtn { width: 84px; height: 84px; border-radius: 50%; font-size: 40px; display: grid; place-items: center;
-  background: radial-gradient(circle at 50% 40%, #ffffff 0, #d9f2ff 45%, #8fc8ee 100%);
-  border: 6px solid #c98a2a; box-shadow: inset 0 0 0 4px #ffe08a, inset 0 -6px 0 rgba(0,0,0,.12), 0 6px 0 #7a4300, 0 10px 16px rgba(0,0,0,.3);
-  transition: transform .15s cubic-bezier(.3,1.8,.5,1); }
-.sidebtn.gold { background: radial-gradient(circle at 50% 40%, #fffbd0, #ffd23f 60%, #e89a00); }
-.sidebtn:hover { transform: scale(1.12) rotate(-8deg); }
-.sidebtn:active { transform: scale(.94); }
+/* herramientas (sonido / pantalla completa) arriba a la derecha */
+.tools { position: absolute; right: 20px; top: 16px; display: flex; gap: 10px; animation: slideDown .6s .3s cubic-bezier(.2,1.4,.4,1) both; }
+.toolbtn { width: 58px; height: 58px; border-radius: 16px; font-size: 28px; display: grid; place-items: center;
+  background: linear-gradient(#8fe0ff, #2a9be0); border: 4px solid #0c3d66;
+  box-shadow: inset 0 4px 0 rgba(255,255,255,.5), 0 5px 0 #0c3d66, 0 8px 14px rgba(0,0,0,.3); transition: transform .15s cubic-bezier(.3,1.8,.5,1); }
+.toolbtn:hover { transform: scale(1.12) rotate(-6deg); }
+.toolbtn:active { transform: scale(.92); }
 
-/* medallones inferiores */
-.medals { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; align-items: flex-end; gap: 22px; }
-.medal-btn { position: relative; width: 150px; display: flex; flex-direction: column; align-items: center; animation: popUp .6s cubic-bezier(.2,1.6,.4,1) both; }
-.medal-btn:nth-child(1) { animation-delay: .35s; } .medal-btn:nth-child(2) { animation-delay: .45s; } .medal-btn:nth-child(3) { animation-delay: .25s; }
-.medal-btn:nth-child(4) { animation-delay: .55s; } .medal-btn:nth-child(5) { animation-delay: .65s; }
-@keyframes popUp { from { transform: translateY(200px) scale(.6); } }
-.medal-btn .disc { position: relative; width: 136px; height: 136px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
-  background: radial-gradient(circle at 50% 38%, #ffffff 0, #d9f2ff 40%, #7fc0ea 100%);
-  border: 8px solid #d9a23a; box-shadow: inset 0 0 0 5px #ffe9a8, inset 0 -10px 0 rgba(0,0,0,.12), 0 7px 0 #7a4300, 0 12px 18px rgba(0,0,0,.35);
-  transition: transform .18s cubic-bezier(.3,1.8,.5,1); }
-.medal-btn .disc canvas { width: 120px; height: 120px; }
-.medal-btn .emo { font-size: 66px; filter: drop-shadow(0 5px 0 rgba(0,0,0,.25)); }
-.medal-btn .plate { position: relative; margin-top: -18px; padding: 6px 16px 4px; min-width: 140px; text-align: center; border-radius: 10px;
-  background: linear-gradient(#f6dc9a, #d9a85a); border: 4px solid #7a4300; box-shadow: inset 0 3px 0 rgba(255,255,255,.5), 0 4px 0 #7a4300;
-  font: 28px/1 'Lilita One', sans-serif; color: #fff; letter-spacing: 1px;
-  text-shadow: -3px -3px 0 #5a2e00, 3px -3px 0 #5a2e00, -3px 3px 0 #5a2e00, 3px 3px 0 #5a2e00, 0 3px 0 #5a2e00, 0 -3px 0 #5a2e00, 3px 0 0 #5a2e00, -3px 0 0 #5a2e00; }
-.medal-btn:hover .disc { transform: translateY(-8px) scale(1.07) rotate(-4deg); }
-.medal-btn:active .disc { transform: scale(.95); }
-.medal-btn .tag { position: absolute; top: -6px; z-index: 2; padding: 4px 10px; transform: rotate(-6deg); border-radius: 6px;
-  background: linear-gradient(#ff8a7a, #e23a2e); border: 3px solid #7d1209; font: 16px/1 'Lilita One', sans-serif; color: #fff;
-  text-shadow: 0 2px 0 #7d1209; animation: wiggle 1.2s ease-in-out infinite; }
-@keyframes wiggle { 50% { transform: rotate(4deg) scale(1.08); } }
-.medal-btn.big { width: 190px; }
-.medal-btn.big .disc { width: 176px; height: 176px; border-color: #e9b440;
-  background: radial-gradient(circle at 50% 35%, #d8ff9a 0, #7ee03a 45%, #3da61a 100%);
-  animation: playGlow 1.4s ease-in-out infinite; }
-@keyframes playGlow { 50% { box-shadow: inset 0 0 0 5px #ffe9a8, inset 0 -10px 0 rgba(0,0,0,.12), 0 7px 0 #7a4300, 0 0 34px 12px rgba(190,255,110,.85); transform: scale(1.05); } }
-.medal-btn.big:hover .disc { animation: none; }
-.playtri { width: 0; height: 0; margin-left: 18px; border-left: 70px solid #fff; border-top: 44px solid transparent; border-bottom: 44px solid transparent;
-  filter: drop-shadow(0 0 0 #1f6a08) drop-shadow(4px 4px 0 #1f6a08) drop-shadow(-3px -3px 0 #1f6a08) drop-shadow(0 6px 0 rgba(0,0,0,.25)); }
-.medal-btn.big .plate { font-size: 36px; min-width: 180px; background: linear-gradient(#c6ff6e, #5ccb2f); border-color: #155203;
-  text-shadow: -3px -3px 0 #155203, 3px -3px 0 #155203, -3px 3px 0 #155203, 3px 3px 0 #155203, 0 3px 0 #155203, 0 -3px 0 #155203, 3px 0 0 #155203, -3px 0 0 #155203; }
+/* pista sobre el huevo dorado */
+.eggtip { position: absolute; left: 50%; top: 262px; transform: translateX(-50%); padding: 6px 14px; border-radius: 12px; pointer-events: none;
+  background: #fff; border: 3px solid #7a4300; font: 17px/1 'Lilita One', sans-serif; color: #7a4300; white-space: nowrap;
+  box-shadow: 0 4px 0 #7a4300; animation: tipBob 1.6s ease-in-out infinite; }
+.eggtip::after { content: ''; position: absolute; left: 50%; bottom: -11px; margin-left: -8px; border: 8px solid transparent; border-top-color: #7a4300; border-bottom: 0; }
+@keyframes tipBob { 50% { transform: translateX(-50%) translateY(-7px); } }
+
+/* postes de señales con tablas en flecha */
+.signpost { position: absolute; bottom: 0; width: 280px; height: 250px; animation: popUp .7s .35s cubic-bezier(.2,1.6,.4,1) both; }
+.signpost.left { left: 20px; } .signpost.right { right: 20px; }
+.signpost .post { position: absolute; left: 50%; bottom: -8px; width: 28px; height: 250px; margin-left: -14px; border-radius: 10px 10px 0 0;
+  background: linear-gradient(90deg, #6b3c14, #b07a43 35%, #c98a4a 50%, #7a4a22); border: 4px solid #3a2208; }
+.signpost .post::before { content: ''; position: absolute; left: -10px; right: -10px; top: -14px; height: 18px; border-radius: 8px;
+  background: linear-gradient(#ffb85c, #e8912c); border: 4px solid #3a2208; }
+.plank { position: absolute; left: 4px; width: 272px; height: 84px; display: flex; align-items: center; gap: 10px; padding: 0 20px;
+  transform: rotate(var(--r)); transform-origin: 50% 50%; animation: sway 3.2s ease-in-out infinite; animation-delay: var(--d);
+  filter: drop-shadow(0 6px 0 rgba(58,34,8,.55)) drop-shadow(0 10px 10px rgba(0,0,0,.25)); transition: filter .15s; }
+.plank:nth-of-type(1) { top: 18px; } .plank:nth-of-type(2) { top: 122px; }
+.plank::before, .plank::after { content: ''; position: absolute; inset: 0; z-index: -1; }
+.plank::before { background: #3a2208; }
+.plank::after { inset: 5px; background: linear-gradient(#ffd99a, #eaa456 45%, #c97a34);
+  box-shadow: inset 0 4px 0 rgba(255,255,255,.45); }
+.left .plank::before { clip-path: polygon(16% 0, 100% 0, 100% 100%, 16% 100%, 0 50%); }
+.left .plank::after { clip-path: polygon(16% 0, 100% 0, 100% 100%, 16% 100%, 0 50%); }
+.right .plank::before { clip-path: polygon(0 0, 84% 0, 100% 50%, 84% 100%, 0 100%); }
+.right .plank::after { clip-path: polygon(0 0, 84% 0, 100% 50%, 84% 100%, 0 100%); }
+.left .plank { padding-left: 46px; } .right .plank { padding-right: 46px; }
+.plank .pin { flex: 0 0 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #fff, #cfeeff 55%, #7fc0ea); border: 4px solid #3a2208; font-size: 34px; }
+.plank .pin canvas { width: 58px; height: 58px; }
+.plank b { font: 34px/1 'Lilita One', sans-serif; color: #fff; letter-spacing: 1px;
+  text-shadow: -3px -3px 0 #5a2e00, 3px -3px 0 #5a2e00, -3px 3px 0 #5a2e00, 3px 3px 0 #5a2e00, 0 3px 0 #5a2e00, 0 -3px 0 #5a2e00, 3px 0 0 #5a2e00, -3px 0 0 #5a2e00, 0 6px 0 rgba(0,0,0,.25); }
+.plank:hover { animation: none; transform: rotate(0) scale(1.08); filter: drop-shadow(0 6px 0 rgba(58,34,8,.55)) drop-shadow(0 0 14px rgba(255,230,120,.95)); }
+.plank:active { transform: scale(.95); }
+@keyframes sway { 0%, 100% { transform: rotate(var(--r)); } 50% { transform: rotate(calc(var(--r) * -0.6)) translateY(-3px); } }
+
+/* gran botón ¡A JUGAR! con rayos de sol y destello */
+.playwrap { position: absolute; left: 50%; top: 566px; width: 380px; height: 116px; margin-left: -190px; animation: popUp .7s .2s cubic-bezier(.2,1.6,.4,1) both; }
+.rays { position: absolute; left: 50%; top: 50%; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgba(255,244,160,.42) 0 9deg, rgba(255,244,160,0) 9deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 0, #000 18%, transparent 58%); mask: radial-gradient(circle, #000 0, #000 18%, transparent 58%);
+  animation: spin 16s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+#btnPlay { position: absolute; inset: 0; border-radius: 36px; overflow: hidden; color: #fff;
+  background: linear-gradient(180deg, #dcff86 0%, #86e63e 42%, #44b01c 78%, #2f9010 100%); border: 6px solid #175c04;
+  box-shadow: inset 0 7px 0 rgba(255,255,255,.55), inset 0 -9px 0 rgba(0,0,0,.18), 0 8px 0 #175c04, 0 16px 26px rgba(0,0,0,.4);
+  animation: playBeat 1.3s ease-in-out infinite; transition: filter .15s; }
+#btnPlay .pt { position: relative; z-index: 1; font: 62px/1 'Lilita One', sans-serif; letter-spacing: 2px;
+  text-shadow: -5px -5px 0 #175c04, 5px -5px 0 #175c04, -5px 5px 0 #175c04, 5px 5px 0 #175c04, 0 5px 0 #175c04, 0 -5px 0 #175c04, 5px 0 0 #175c04, -5px 0 0 #175c04, 0 10px 0 rgba(0,0,0,.25); }
+.shine { position: absolute; top: -30%; left: -60%; width: 34%; height: 160%; transform: skewX(-22deg);
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.8), rgba(255,255,255,0)); animation: shine 2.8s ease-in-out infinite; }
+@keyframes shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+@keyframes playBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+#btnPlay:hover { filter: brightness(1.12) saturate(1.15); animation-duration: .55s; }
+#btnPlay:active { transform: translateY(6px) scale(.97); animation: none; }
+
+#fxCv { position: absolute; inset: 0; width: 1280px; height: 720px; z-index: 55; pointer-events: none; }
+/* transición circular dorada entre pantallas */
+@property --wr { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+#wipe { position: absolute; inset: 0; z-index: 60; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 30% 30%, #fff3a0 0 6px, transparent 7px) 0 0 / 46px 46px, linear-gradient(135deg, #ffd23f, #ff9a1f);
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent var(--wr), #000 calc(var(--wr) + .5%));
+  mask: radial-gradient(circle at 50% 50%, transparent var(--wr), #000 calc(var(--wr) + .5%)); }
+#wipe.go { animation: wipe .6s cubic-bezier(.5,0,.3,1); }
+@keyframes wipe { 0% { --wr: 0%; opacity: 1; } 99% { --wr: 80%; opacity: 1; } 100% { --wr: 80%; opacity: 0; } }
 
 /* ---------- Fichas: patos, plagas, récords, ayuda ---------- */
 #scrInfo { background: radial-gradient(ellipse at 50% 30%, rgba(30,60,90,.35), rgba(10,25,40,.72)); }
