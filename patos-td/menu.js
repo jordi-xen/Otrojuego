@@ -498,6 +498,7 @@ const MENUFX = {
   },
 
   burst(px, py, n = 18, big = false) {
+    if (typeof SETTINGS !== 'undefined' && !SETTINGS.confetti) return;
     const cols = ['#ffd23f', '#ff6b6b', '#4fd1ff', '#7ee03a', '#ff9f1c', '#c38bff', '#ffffff'];
     for (let i = 0; i < n; i++) {
       const a = rand(0, TAU), v = rand(big ? 220 : 140, big ? 620 : 360);

@@ -41,7 +41,7 @@
     <div class="signpost right">
       <div class="post"></div>
       <button class="plank" data-info="records" style="--r:5deg;--d:.2s"><span class="pin emo">🏆</span><b>RÉCORDS</b></button>
-      <button class="plank" data-info="ayuda" style="--r:-4deg;--d:.6s"><span class="pin emo">📖</span><b>AYUDA</b></button>
+      <button class="plank" id="btnSettings" style="--r:-4deg;--d:.6s"><span class="pin emo">⚙️</span><b>AJUSTES</b></button>
     </div>
 
     <!-- gran botón de jugar -->
@@ -56,6 +56,13 @@
     <button class="btn-round back" data-go="scrMenu" title="Volver">◀</button>
     <h2 class="title" id="infoTitle">PATOS</h2>
     <div id="infoBody"></div>
+  </section>
+
+  <!-- ===== AJUSTES ===== -->
+  <section id="scrSettings" class="screen">
+    <button class="btn-round back" data-go="scrMenu" title="Volver">◀</button>
+    <h2 class="title">AJUSTES</h2>
+    <div id="setBody"></div>
   </section>
 
   <!-- ===== SELECCIÓN DE MAPA ===== -->
@@ -121,6 +128,7 @@
 
 <script src="data.js"></script>
 <script src="game.js"></script>
+<script src="music.js"></script>
 <script src="menu.js"></script>
 <script src="ui.js"></script>
 </body>

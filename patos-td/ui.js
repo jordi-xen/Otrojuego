@@ -3,14 +3,16 @@
    PATOS EN GUARDIA — interfaz, pantallas y entrada
    ========================================================= */
 const UI = {};
-const SCREENS = ['scrMenu', 'scrMaps', 'scrDiff', 'scrGame', 'scrInfo'];
+const SCREENS = ['scrMenu', 'scrMaps', 'scrDiff', 'scrGame', 'scrInfo', 'scrSettings'];
 const LEVEL_COL = { Principiante: '#57c214', Intermedio: '#f5a300', Experto: '#ef3b2c' };
 let curScreen = 'scrMenu', menuMap = 0, infoKey = '', abKey = '', tipKey = '', toastTimer = null, bannerTimer = null, dragDef = null, wasPlacing = null;
 const PREVIEWS = {};
 
 /* ---------- Pantallas ---------- */
 function showScreen(id) {
-  if (curScreen !== id) { const w = document.getElementById('wipe'); if (w && w.classList) { w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); } }
+  const instant = id === 'scrMenu';
+  if (curScreen !== id && !instant) { const w = document.getElementById('wipe'); if (w && w.classList) { w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); } }
+  if (instant) { const r = $('#root'); if (r && r.classList) { r.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove('instant'))); } }
   curScreen = id;
   if (id === 'scrGame' && MENUFX.fx) MENUFX.clearFx();
   for (const s of SCREENS) $('#' + s).classList.toggle('on', s === id);
@@ -18,6 +20,8 @@ function showScreen(id) {
   if (id === 'scrMaps') renderMaps();
   if (id === 'scrDiff') renderDiff();
   if (id === 'scrMenu') renderProg();
+  if (id === 'scrSettings') renderSettings();
+  if (typeof MUSIC !== 'undefined') MUSIC.update();
 }
 function preview(m) { return PREVIEWS[m.id] || (PREVIEWS[m.id] = renderBg(m, 672, 448).canvas); }
 function renderMaps() {
@@ -50,6 +54,7 @@ function renderDiff() {
 /* ---------- Partida ---------- */
 function onNewGame() {
   infoKey = ''; abKey = ''; tipKey = '';
+  if (SETTINGS.autoStart) G.auto = true;
   buildShop(); hidePanel(); showScreen('scrGame'); updateControls();
   $('#upg').className = '';
   toast('👉 Elige un pato de la derecha y colócalo junto al camino', 4);
@@ -270,7 +275,7 @@ $('#upg').addEventListener('click', ev => {
 $('#go').addEventListener('click', goPressed);
 $('#spd').addEventListener('click', cycleSpeed);
 $('#auto').addEventListener('click', () => { if (!G) return; G.auto = !G.auto; if (G.auto && !G.roundActive && G.round > 0) G.autoT = 0.5; updateControls(); });
-function toggleSound() { SFX.on = !SFX.on; const ic = SFX.on ? '🔊' : '🔇'; $('#mute').textContent = ic; $('#btnSound').textContent = ic; }
+function toggleSound() { SETTINGS.muteAll = !SETTINGS.muteAll; saveSettings(); applyAudio(); if (curScreen === 'scrSettings') renderSettings(); }
 $('#mute').addEventListener('click', toggleSound);
 $('#btnSound').addEventListener('click', () => { SFX.init(); toggleSound(); });
 $('#pause').addEventListener('click', togglePause);
@@ -342,7 +347,8 @@ const ENEMY_INFO = {
   S: 'JEFE · Ronda 20. Duro como una piedra y suelta caracoles.',
   G: 'JEFE FINAL · Ronda 40. La pesadilla del estanque.',
 };
-function renderInfo(kind) {
+function renderInfo(kind, from) {
+  $('#scrInfo .back').dataset.go = from || 'scrMenu';
   const body = $('#infoBody'), title = $('#infoTitle'); body.innerHTML = '';
   if (kind === 'patos') {
     title.textContent = 'LOS PATOS';
@@ -401,6 +407,72 @@ function renderInfo(kind) {
   showScreen('scrInfo');
 }
 document.querySelectorAll('[data-info]').forEach(b => b.addEventListener('click', () => { SFX.init(); SFX.play('buy'); renderInfo(b.dataset.info); }));
+
+/* ---------- Ajustes (se guardan en el navegador) ---------- */
+const SETTINGS = Object.assign({ muteAll: false, master: 0.8, music: true, musicVol: 0.6, sfxVol: 0.8, tips: true, confetti: true, autoStart: false }, loadSettings());
+function loadSettings() { try { return JSON.parse(localStorage.getItem('patosTD_settings')) || {}; } catch (e) { return {}; } }
+function saveSettings() { try { localStorage.setItem('patosTD_settings', JSON.stringify(SETTINGS)); } catch (e) { /* sin almacenamiento */ } }
+function applyAudio() {
+  if (SFX.ac && SFX.master) {
+    const t = SFX.ac.currentTime;
+    SFX.master.gain.setTargetAtTime(SETTINGS.muteAll ? 0 : SETTINGS.master * 0.6, t, 0.04);
+    if (SFX.bus) SFX.bus.gain.setTargetAtTime(SETTINGS.sfxVol, t, 0.04);
+  }
+  MUSIC.update();
+  const ic = SETTINGS.muteAll ? '🔇' : '🔊';
+  $('#mute').textContent = ic; $('#btnSound').textContent = ic;
+}
+function onAudioReady() { applyAudio(); }
+function setSetting(k, v) { SETTINGS[k] = v; saveSettings(); applyAudio(); }
+function renderSettings() {
+  const pct = v => Math.round(v * 100) + '%';
+  const sw = (k, inv) => { const on = inv ? !SETTINGS[k] : SETTINGS[k]; return `<button class="switch ${on ? 'on' : ''}" data-sw="${k}" data-inv="${inv ? 1 : 0}"><i></i></button>`; };
+  const sl = k => `<div class="slider"><input type="range" min="0" max="100" value="${Math.round(SETTINGS[k] * 100)}" data-sl="${k}" style="--p:${pct(SETTINGS[k])}"><b>${pct(SETTINGS[k])}</b></div>`;
+  const row = (ico, lab, ctrl, dis) => `<div class="setrow ${dis ? 'dis' : ''}"><span class="ico">${ico}</span><span class="lab">${lab}</span>${ctrl}</div>`;
+  const m = SETTINGS.muteAll;
+  $('#setBody').innerHTML = `
+    <div class="setcard" style="--i:0"><h3>🔊 SONIDO</h3>
+      ${row(m ? '🔇' : '🔊', 'Sonido general', sw('muteAll', true))}
+      ${row('🎚️', 'Volumen general', sl('master'), m)}
+      ${row('🎵', 'Música del menú', sw('music'), m)}
+      ${row('🎶', 'Volumen de la música', sl('musicVol'), m || !SETTINGS.music)}
+      ${row('💥', 'Volumen de efectos', sl('sfxVol'), m)}
+    </div>
+    <div class="setcard" style="--i:1"><h3>🎮 JUEGO</h3>
+      ${row('💡', 'Consejos en partida', sw('tips'))}
+      ${row('🎉', 'Confeti al pulsar', sw('confetti'))}
+      ${row('⏩', 'Rondas automáticas al empezar', sw('autoStart'))}
+      ${row('⛶', 'Pantalla completa', `<button class="minibtn" data-act="full">${document.fullscreenElement ? 'SALIR' : 'ACTIVAR'}</button>`)}
+    </div>
+    <div class="setbtns">
+      <button class="btn btn-blue" data-act="help">📖 CÓMO JUGAR</button>
+      <button class="btn btn-red" data-act="reset">🗑️ BORRAR PROGRESO</button>
+    </div>`;
+}
+$('#setBody').addEventListener('click', ev => {
+  const s = ev.target.closest('[data-sw]');
+  if (s) { const k = s.dataset.sw, inv = s.dataset.inv === '1'; SETTINGS[k] = !SETTINGS[k]; saveSettings(); applyAudio(); SFX.play('buy'); renderSettings(); return; }
+  const a = ev.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'help') { SFX.play('buy'); renderInfo('ayuda', 'scrSettings'); }
+  else if (a.dataset.act === 'full') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); setTimeout(renderSettings, 300); }
+  else if (a.dataset.act === 'reset') {
+    showPanel('¿BORRAR PROGRESO?', 'Se borrarán tu nivel, la experiencia, los huevos dorados y todos los récords. No se puede deshacer.', [
+      ['Cancelar', hidePanel],
+      ['Borrar', () => { try { Object.keys(localStorage).filter(k => k.startsWith('patosTD_') && k !== 'patosTD_settings').forEach(k => localStorage.removeItem(k)); } catch (e) { /* nada */ } hidePanel(); toast('Progreso borrado', 2); }],
+    ]);
+  }
+});
+$('#setBody').addEventListener('input', ev => {
+  const i = ev.target.closest('[data-sl]'); if (!i) return;
+  const v = i.value / 100; SETTINGS[i.dataset.sl] = v; saveSettings(); applyAudio();
+  i.style.setProperty('--p', i.value + '%'); i.nextElementSibling.textContent = i.value + '%';
+});
+$('#setBody').addEventListener('change', ev => { if (ev.target.dataset && ev.target.dataset.sl === 'sfxVol') SFX.play('coin'); });
+$('#btnSettings').addEventListener('click', () => { SFX.init(); SFX.play('buy'); showScreen('scrSettings'); });
+// el audio solo puede arrancar tras el primer toque o tecla (norma de los navegadores)
+const wakeAudio = () => { SFX.init(); applyAudio(); };
+window.addEventListener('pointerdown', wakeAudio, true);
+window.addEventListener('keydown', wakeAudio, true);
 
 /* ---------- Escalado: todo cabe en la ventana, sin scroll ---------- */
 function fit() {
