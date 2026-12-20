@@ -15,36 +15,37 @@
 
   <!-- ===== MENÚ PRINCIPAL ===== -->
   <section id="scrMenu" class="screen on">
+    <!-- barra superior: nivel + experiencia + huevos dorados -->
+    <div class="topbar">
+      <div class="lvlbadge"><span id="lvlNum">1</span></div>
+      <div class="xpbar"><i id="xpFill"></i><b id="xpTxt">0 / 100</b></div>
+      <div class="goldegg">🥚<b id="goldEggs">0</b></div>
+    </div>
     <div class="logo">
       <div class="logo-top"><span style="--i:0">P</span><span style="--i:1">A</span><span style="--i:2">T</span><span style="--i:3">O</span><span style="--i:4">S</span></div>
       <div class="ribbon"><span>EN GUARDIA</span></div>
     </div>
-
-    <svg class="hero" viewBox="0 0 220 200" aria-hidden="true">
-      <ellipse cx="105" cy="186" rx="78" ry="10" fill="rgba(0,40,60,.25)"/>
-      <path d="M38 118 Q14 92 26 70 Q44 86 58 92Z" fill="#ffd84a" stroke="#5a3000" stroke-width="6" stroke-linejoin="round"/>
-      <path d="M34 120 Q30 84 70 84 Q100 70 130 84 Q176 92 178 132 Q172 178 104 178 Q42 178 34 120Z" fill="#ffd84a" stroke="#5a3000" stroke-width="6" stroke-linejoin="round"/>
-      <path d="M70 116 Q100 98 132 118 Q112 148 74 134Z" fill="#f2b81c" stroke="#5a3000" stroke-width="5" stroke-linejoin="round" class="wing"/>
-      <circle cx="150" cy="62" r="40" fill="#ffd84a" stroke="#5a3000" stroke-width="6"/>
-      <path d="M182 60 Q214 56 214 72 Q202 86 180 78Z" fill="#ff9f1c" stroke="#5a3000" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M118 44 Q150 22 186 46" fill="none" stroke="#e63946" stroke-width="9" stroke-linecap="round"/>
-      <path d="M120 46 Q104 40 96 30 M120 48 Q102 52 92 50" fill="none" stroke="#e63946" stroke-width="6" stroke-linecap="round"/>
-      <circle cx="162" cy="58" r="12" fill="#fff" stroke="#5a3000" stroke-width="3"/>
-      <circle cx="166" cy="58" r="6.5" fill="#1b1b1b"/><circle cx="168" cy="55" r="2.2" fill="#fff"/>
-      <ellipse cx="146" cy="80" rx="8" ry="5" fill="#ff8fab" opacity=".7"/>
-      <rect x="186" y="96" width="30" height="20" rx="8" fill="#d99a4a" stroke="#5a3000" stroke-width="4" transform="rotate(-18 200 106)"/>
-    </svg>
-
-    <svg class="villains" viewBox="0 0 260 200" aria-hidden="true">
-      <g class="v1"><ellipse cx="70" cy="178" rx="44" ry="9" fill="rgba(0,0,0,.2)"/><path d="M28 150 Q24 96 70 92 Q116 96 112 150 Q110 176 70 176 Q30 176 28 150Z" fill="#b36bff" stroke="#3d1670" stroke-width="6"/><ellipse cx="56" cy="114" rx="14" ry="8" fill="#e2c6ff"/><circle cx="58" cy="136" r="10" fill="#fff" stroke="#3d1670" stroke-width="3"/><circle cx="86" cy="136" r="10" fill="#fff" stroke="#3d1670" stroke-width="3"/><circle cx="61" cy="138" r="5" fill="#111"/><circle cx="89" cy="138" r="5" fill="#111"/><path d="M46 124 L66 130 M98 124 L78 130" stroke="#3d1670" stroke-width="5" stroke-linecap="round"/><path d="M60 158 Q72 150 84 158" fill="none" stroke="#3d1670" stroke-width="4" stroke-linecap="round"/></g>
-      <g class="v2"><ellipse cx="180" cy="184" rx="52" ry="10" fill="rgba(0,0,0,.2)"/><path d="M128 152 Q122 88 180 84 Q238 88 232 152 Q230 182 180 182 Q130 182 128 152Z" fill="#8a6a3d" stroke="#3b2a10" stroke-width="6"/><ellipse cx="162" cy="108" rx="16" ry="9" fill="#b49065"/><circle cx="166" cy="134" r="12" fill="#fff" stroke="#3b2a10" stroke-width="3"/><circle cx="198" cy="134" r="12" fill="#fff" stroke="#3b2a10" stroke-width="3"/><circle cx="163" cy="137" r="6" fill="#111"/><circle cx="195" cy="137" r="6" fill="#111"/><path d="M152 120 L176 128 M212 120 L188 128" stroke="#3b2a10" stroke-width="6" stroke-linecap="round"/><path d="M164 162 L172 156 L180 162 L188 156 L196 162" fill="none" stroke="#3b2a10" stroke-width="4" stroke-linejoin="round"/></g>
-    </svg>
-
-    <button id="btnPlay" class="btn btn-green huge">JUGAR</button>
-    <div class="menu-row">
-      <button id="btnSound" class="btn-round" title="Sonido">🔊</button>
-      <button id="btnFull" class="btn-round" title="Pantalla completa">⛶</button>
+    <!-- columna izquierda -->
+    <div class="sidecol">
+      <button class="sidebtn" id="btnSound" title="Sonido">🔊</button>
+      <button class="sidebtn" id="btnFull" title="Pantalla completa">⛶</button>
+      <button class="sidebtn gold" data-info="records" title="Récords">🏆</button>
     </div>
+    <!-- medallones inferiores -->
+    <nav class="medals">
+      <button class="medal-btn" data-info="patos"><span class="disc"><canvas class="mcv" data-draw="duck" width="220" height="220"></canvas></span><span class="plate">PATOS</span></button>
+      <button class="medal-btn" data-info="plagas"><span class="tag">¡8 TIPOS!</span><span class="disc"><canvas class="mcv" data-draw="slime" width="220" height="220"></canvas></span><span class="plate">PLAGAS</span></button>
+      <button class="medal-btn big" id="btnPlay"><span class="disc"><span class="playtri"></span></span><span class="plate">JUGAR</span></button>
+      <button class="medal-btn" data-info="records"><span class="disc"><span class="emo">🏆</span></span><span class="plate">RÉCORDS</span></button>
+      <button class="medal-btn" data-info="ayuda"><span class="disc"><span class="emo">📖</span></span><span class="plate">AYUDA</span></button>
+    </nav>
+  </section>
+
+  <!-- ===== FICHAS (patos, plagas, récords, ayuda) ===== -->
+  <section id="scrInfo" class="screen">
+    <button class="btn-round back" data-go="scrMenu" title="Volver">◀</button>
+    <h2 class="title" id="infoTitle">PATOS</h2>
+    <div id="infoBody"></div>
   </section>
 
   <!-- ===== SELECCIÓN DE MAPA ===== -->

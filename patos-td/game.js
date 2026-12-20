@@ -359,7 +359,7 @@ let G = null, BG = null, CLOCK = 0;
 const cv = $('#cv'), ctx = cv.getContext('2d');
 const VIEW = { scale: 1 };
 const MOUSE = { x: -100, y: -100, in: false };
-const price = c => Math.max(5, Math.round(c * G.diff.price / 5) * 5);
+const price = c => Math.max(5, Math.round(c * (G ? G.diff.price : 1) / 5) * 5);
 const sellValue = t => Math.floor(t.spent * 0.7);
 
 function newGame(mapIdx, diffIdx) {
@@ -499,6 +499,7 @@ function endRound() {
   if (bankTotal) { G.money += bankTotal; addText(W / 2, 90, `Intereses del banco +${bankTotal}`, '#b8f2a0', 18); }
   G.projs.length = 0; G.phoenixes.length = 0;
   saveBest();
+  if (typeof addXP === 'function') { addXP(20 + G.round * 4); if (G.round % 10 === 0) { addEggs(1); toast('🥚 ¡Has ganado un huevo dorado!', 3); } }
   if (G.round >= WIN_ROUND && !G.won) {
     G.won = true; SFX.play('win'); confetti();
     showPanel('¡VICTORIA!', `Has resistido las ${WIN_ROUND} rondas en ${G.map.name} (${G.diff.name}). ¿Te atreves con el modo libre?`,
