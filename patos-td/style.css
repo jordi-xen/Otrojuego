@@ -468,3 +468,21 @@ button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
 @keyframes upgFlash { 30% { filter: brightness(1.35) drop-shadow(0 0 14px #ffe66b); } }
 #modal.pause #mBtns { flex-direction: column; align-items: center; gap: 12px; }
 #modal.pause #mBtns .btn { width: 300px; font-size: 30px; padding: 12px 0; }
+/* ---------- Mapas bloqueados ---------- */
+.mstate { display: inline-block; margin-top: 8px; padding: 4px 16px; border-radius: 99px; background: #3f8f1f; border: 3px solid rgba(0,0,0,.35);
+  font: 20px/1.1 'Lilita One', sans-serif; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+.mstate.won { background: linear-gradient(#ffd84a, #f0a300); color: #5a2e00; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+.mstate.lock { background: #6b5a48; }
+.mapcard.locked { cursor: not-allowed; }
+.mapcard.locked .prev { filter: grayscale(.85) brightness(.75); }
+.mapcard.locked:hover { transform: rotate(0) scale(1.02); }
+.lockov { position: absolute; left: 12px; right: 12px; top: 12px; aspect-ratio: 3 / 2; display: grid; place-items: center; border-radius: 16px; background: rgba(20,20,30,.35); pointer-events: none; }
+.lockov span { font-size: 96px; filter: drop-shadow(0 6px 0 rgba(0,0,0,.45)); animation: lockBob 2.4s ease-in-out infinite; }
+@keyframes lockBob { 50% { transform: translateY(-6px) rotate(-4deg); } }
+.mapcard.nope { animation: nope .4s; }
+@keyframes nope { 20%, 60% { transform: translateX(-10px) rotate(-1deg); } 40%, 80% { transform: translateX(10px) rotate(1deg); } }
+
+/* cartel de dificultad de cada mapa */
+.medal.d1 { background: linear-gradient(#ffc078, #ff7f11); border-color: #8a3a00; --sh: #8a3a00; }
+.medal.d2 { background: linear-gradient(#ff8a7a, #e0281b); border-color: #6e0a04; --sh: #6e0a04; }
+.medal { z-index: 2; font-size: 22px; padding: 6px 16px; }

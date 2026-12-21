@@ -3,8 +3,7 @@
    PATOS EN GUARDIA — interfaz, pantallas y entrada
    ========================================================= */
 const UI = {};
-const SCREENS = ['scrMenu', 'scrMaps', 'scrDiff', 'scrGame', 'scrInfo', 'scrSettings'];
-const LEVEL_COL = { Principiante: '#57c214', Intermedio: '#f5a300', Experto: '#ef3b2c' };
+const SCREENS = ['scrMenu', 'scrMaps', 'scrGame', 'scrInfo', 'scrSettings'];
 let curScreen = 'scrMenu', menuMap = 0, infoKey = '', abKey = '', tipKey = '', toastTimer = null, bannerTimer = null, dragDef = null, wasPlacing = null;
 const PREVIEWS = {};
 
@@ -18,7 +17,6 @@ function showScreen(id) {
   for (const s of SCREENS) $('#' + s).classList.toggle('on', s === id);
   $('#menuCv').style.visibility = id === 'scrGame' ? 'hidden' : 'visible';
   if (id === 'scrMaps') renderMaps();
-  if (id === 'scrDiff') renderDiff();
   if (id === 'scrMenu') renderProg();
   if (id === 'scrSettings') renderSettings();
   if (typeof MUSIC !== 'undefined') MUSIC.update();
@@ -30,24 +28,18 @@ function renderMaps() {
     const b = document.createElement('button'); b.className = 'mapcard'; b.style.animationDelay = i * 0.08 + 's';
     const c = document.createElement('canvas'); c.width = 672; c.height = 448; c.className = 'prev';
     c.getContext('2d').drawImage(preview(m), 0, 0);
-    const best = Math.max(...DIFFS.map((_, d) => getBest(m.id, d)));
+    const best = getBest(m.id, m.diff), open = mapUnlocked(i), won = mapWon(i);
+    if (!open) b.classList.add('locked');
     b.append(c);
-    b.insertAdjacentHTML('beforeend', `<div class="mname">${m.name}</div><div class="lvl" style="--lc:${LEVEL_COL[m.level]}">${m.level}</div>${best ? `<div class="medal">🏅 ${best}</div>` : ''}`);
-    b.addEventListener('click', () => { menuMap = i; SFX.play('buy'); showScreen('scrDiff'); });
+    b.insertAdjacentHTML('beforeend', `<div class="mname">${m.name}</div>` +
+      (open ? (won ? '<div class="mstate won">🏆 ¡COMPLETADO!</div>' : `<div class="mstate">${best ? `Mejor ronda: ${best} / ${WIN_ROUND}` : '¡Nuevo!'}</div>`)
+        : `<div class="lockov"><span>🔒</span></div><div class="mstate lock">Gana en ${MAPS[i - 1].name}</div>`) +
+      `<div class="medal d${m.diff}">${DIFFS[m.diff].name}</div>`);
+    b.addEventListener('click', () => {
+      if (!mapUnlocked(i)) { SFX.play('error'); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; }
+      menuMap = i; SFX.play('quack'); newGame(i, m.diff);
+    });
     g.append(b);
-  });
-}
-function renderDiff() {
-  const m = MAPS[menuMap];
-  $('#diffTitle').textContent = m.name.toUpperCase();
-  $('#bigPrev').getContext('2d').drawImage(preview(m), 0, 0);
-  const box = $('#diffBtns'); box.innerHTML = '';
-  DIFFS.forEach((d, i) => {
-    const b = document.createElement('button'); b.className = 'btn diffbtn ' + ['btn-green', 'btn-yellow', 'btn-red'][i];
-    const best = getBest(m.id, i);
-    b.innerHTML = `<span class="dn">${d.name.toUpperCase()}</span><span class="ds">🥚 ${d.lives} · 🪙 ${d.money}${best ? ` · 🏅 ronda ${best}` : ''}</span>`;
-    b.addEventListener('click', () => { SFX.play('quack'); newGame(menuMap, i); });
-    box.append(b);
   });
 }
 
@@ -380,12 +372,13 @@ function renderInfo(kind, from) {
     });
   } else if (kind === 'records') {
     title.textContent = 'RÉCORDS';
-    let h = `<table class="rectab"><tr><th></th>${DIFFS.map(d => `<th>${d.name.toUpperCase()}</th>`).join('')}</tr>`;
+    let h = '<table class="rectab"><tr><th></th><th>MEJOR RONDA</th><th>ESTADO</th></tr>';
     let wins = 0;
-    for (const m of MAPS) {
-      h += `<tr><td>${m.name}</td>${DIFFS.map((_, i) => { const b = getBest(m.id, i); if (b >= WIN_ROUND) wins++; return `<td class="${b >= WIN_ROUND ? 'won' : ''}">${b >= WIN_ROUND ? '🏆 ' : ''}${b || '—'}</td>`; }).join('')}</tr>`;
-    }
-    h += `</table><div class="recsum">Victorias: ${wins} / ${MAPS.length * DIFFS.length} · Supera la ronda ${WIN_ROUND} para ganar el trofeo</div>`;
+    MAPS.forEach((m, i) => {
+      const b = getBest(m.id, m.diff), won = mapWon(i), open = mapUnlocked(i); if (won) wins++;
+      h += `<tr><td>${m.name}</td><td class="${won ? 'won' : ''}">${open ? (b || '—') : '🔒'}</td><td class="${won ? 'won' : ''}">${won ? '🏆 Completado' : open ? 'Disponible' : '🔒 Bloqueado'}</td></tr>`;
+    });
+    h += `</table><div class="recsum">Mapas completados: ${wins} / ${MAPS.length} · Supera la ronda ${WIN_ROUND} para completar un mapa y desbloquear el siguiente</div>`;
     body.innerHTML = h;
   } else {
     title.textContent = 'CÓMO JUGAR';

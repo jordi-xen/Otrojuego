@@ -19,21 +19,21 @@ const ENEMIES = {
 /* ---------- Mapas ---------- */
 const MAPS = [
   {
-    id: 'pantano', name: 'Pantano Esmeralda', level: 'Principiante', seed: 37,
+    id: 'pantano', name: 'Pantano Esmeralda', diff: 0, seed: 37,
     grass: '#74bd55', grass2: '#64ab48', grass3: '#86cc62',
     pathCol: '#d4a96a', pathEdge: '#9a7040', sand: '#e6d39a', water1: '#5fe0cf', water2: '#1d8f8a',
     path: [[-30, 320], [200, 320], [200, 80], [760, 80], [760, 560], [200, 560], [200, 420], [600, 420], [600, 220], [380, 220], [380, 330]],
     water: [{ t: 'e', x: 490, y: 320, rx: 55, ry: 45 }, { t: 'e', x: 90, y: 480, rx: 55, ry: 50 }, { t: 'e', x: 880, y: 320, rx: 58, ry: 150 }],
   },
   {
-    id: 'estanque', name: 'Estanque Tranquilo', level: 'Intermedio', seed: 11,
+    id: 'estanque', name: 'Estanque Tranquilo', diff: 1, seed: 11,
     grass: '#86c95f', grass2: '#79bb53', grass3: '#97d66d',
     pathCol: '#dcbb84', pathEdge: '#b48f57', sand: '#ecdca6', water1: '#6fd0ee', water2: '#2f8fc4',
     path: [[-30, 100], [200, 100], [200, 300], [80, 300], [80, 520], [420, 520], [420, 200], [600, 200], [600, 80], [820, 80], [820, 360], [620, 360], [620, 560], [900, 560]],
     water: [{ t: 'e', x: 300, y: 410, rx: 80, ry: 58 }, { t: 'e', x: 715, y: 225, rx: 62, ry: 72 }],
   },
   {
-    id: 'rio', name: 'Río Serpenteante', level: 'Experto', seed: 23,
+    id: 'rio', name: 'Río Serpenteante', diff: 2, seed: 23,
     grass: '#7dbf58', grass2: '#6faf4c', grass3: '#8ccc66',
     pathCol: '#d6b27a', pathEdge: '#a9844e', sand: '#e4d29a', water1: '#62c3e6', water2: '#2a7fb6',
     path: [[-30, 560], [150, 560], [150, 120], [400, 120], [400, 520], [650, 520], [650, 120], [880, 120], [880, 540]],
@@ -44,7 +44,7 @@ const MAPS = [
 /* ---------- Dificultades ---------- */
 const DIFFS = [
   { name: 'Fácil', lives: 200, money: 750, price: 0.85 },
-  { name: 'Normal', lives: 150, money: 650, price: 1 },
+  { name: 'Medio', lives: 150, money: 650, price: 1 },
   { name: 'Difícil', lives: 100, money: 600, price: 1.1 },
 ];
 

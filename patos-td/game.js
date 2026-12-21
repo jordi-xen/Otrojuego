@@ -504,7 +504,10 @@ function endRound() {
   if (typeof addXP === 'function') { addXP(20 + G.round * 4); if (G.round % 10 === 0) { addEggs(1); toast('🥚 ¡Has ganado un huevo dorado!', 3); } }
   if (G.round >= WIN_ROUND && !G.won) {
     G.won = true; SFX.play('win'); confetti();
-    showPanel('¡VICTORIA!', `Has resistido las ${WIN_ROUND} rondas en ${G.map.name} (${G.diff.name}). ¿Te atreves con el modo libre?`,
+    const firstWin = !mapWon(G.mapIdx); setMapWon(G.mapIdx);
+    const nextMap = MAPS[G.mapIdx + 1];
+    const unlockTxt = firstWin && nextMap ? ` ¡Has desbloqueado ${nextMap.name}! 🔓` : '';
+    showPanel('¡VICTORIA!', `Has resistido las ${WIN_ROUND} rondas en ${G.map.name}.${unlockTxt} ¿Te atreves con el modo libre?`,
       [['Modo libre', () => { G.freeplay = true; hidePanel(); }], ['Menú', showMenu]], 'win');
   } else {
     if (ROUND_TIPS[G.round + 1] && (typeof SETTINGS === 'undefined' || SETTINGS.tips)) toast(ROUND_TIPS[G.round + 1], 6);
@@ -518,6 +521,13 @@ function saveBest() {
     if ((+localStorage.getItem(k) || 0) < G.round) localStorage.setItem(k, G.round);
   } catch (e) { /* almacenamiento no disponible */ }
 }
+function mapWon(i) {
+  const m = MAPS[i]; if (!m) return false;
+  try { if (localStorage.getItem(`patosTD_win_${m.id}`)) return true; } catch (e) { /* nada */ }
+  return getBest(m.id, m.diff) >= WIN_ROUND;
+}
+function setMapWon(i) { try { localStorage.setItem(`patosTD_win_${MAPS[i].id}`, '1'); } catch (e) { /* nada */ } }
+function mapUnlocked(i) { return i === 0 || mapWon(i - 1); }
 function getBest(mapId, diffIdx) { try { return +localStorage.getItem(`patosTD_best_${mapId}_${diffIdx}`) || 0; } catch (e) { return 0; } }
 
 /* ---------- Enemigos ---------- */
