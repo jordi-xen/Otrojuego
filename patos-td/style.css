@@ -481,3 +481,11 @@ button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
 @keyframes lockBob { 50% { transform: translateY(-6px) rotate(-4deg); } }
 .mapcard.nope { animation: nope .4s; }
 @keyframes nope { 20%, 60% { transform: translateX(-10px) rotate(-1deg); } 40%, 80% { transform: translateX(10px) rotate(1deg); } }
+<<<<<<< HEAD
+=======
+
+/* cartel de dificultad de cada mapa */
+.medal.d1 { background: linear-gradient(#ffc078, #ff7f11); border-color: #8a3a00; --sh: #8a3a00; }
+.medal.d2 { background: linear-gradient(#ff8a7a, #e0281b); border-color: #6e0a04; --sh: #6e0a04; }
+.medal { z-index: 2; font-size: 22px; padding: 6px 16px; }
+>>>>>>> Modficacion_pantanos_v2

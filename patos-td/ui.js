@@ -34,7 +34,11 @@ function renderMaps() {
     b.insertAdjacentHTML('beforeend', `<div class="mname">${m.name}</div>` +
       (open ? (won ? '<div class="mstate won">🏆 ¡COMPLETADO!</div>' : `<div class="mstate">${best ? `Mejor ronda: ${best} / ${WIN_ROUND}` : '¡Nuevo!'}</div>`)
         : `<div class="lockov"><span>🔒</span></div><div class="mstate lock">Gana en ${MAPS[i - 1].name}</div>`) +
+<<<<<<< HEAD
       (open && best ? `<div class="medal">${won ? '🏆' : '🏅'} ${best}</div>` : ''));
+=======
+      `<div class="medal d${m.diff}">${DIFFS[m.diff].name}</div>`);
+>>>>>>> Modficacion_pantanos_v2
     b.addEventListener('click', () => {
       if (!mapUnlocked(i)) { SFX.play('error'); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; }
       menuMap = i; SFX.play('quack'); newGame(i, m.diff);
