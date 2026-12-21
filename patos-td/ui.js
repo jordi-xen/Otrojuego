@@ -16,6 +16,7 @@ function showScreen(id) {
   if (id === 'scrGame' && MENUFX.fx) MENUFX.clearFx();
   for (const s of SCREENS) $('#' + s).classList.toggle('on', s === id);
   $('#menuCv').style.visibility = id === 'scrGame' ? 'hidden' : 'visible';
+  if (id !== 'scrMaps') eggMode = false;
   if (id === 'scrMaps') renderMaps();
   if (id === 'scrMenu') renderProg();
   if (id === 'scrSettings') renderSettings();
@@ -24,6 +25,7 @@ function showScreen(id) {
 function preview(m) { return PREVIEWS[m.id] || (PREVIEWS[m.id] = renderBg(m, 672, 448).canvas); }
 function renderMaps() {
   const g = $('#mapGrid'); g.innerHTML = '';
+  $('#scrMaps').classList.toggle('eggmode', eggMode);
   MAPS.forEach((m, i) => {
     const b = document.createElement('button'); b.className = 'mapcard'; b.style.animationDelay = i * 0.08 + 's';
     const c = document.createElement('canvas'); c.width = 672; c.height = 448; c.className = 'prev';
@@ -34,12 +36,10 @@ function renderMaps() {
     b.insertAdjacentHTML('beforeend', `<div class="mname">${m.name}</div>` +
       (open ? (won ? '<div class="mstate won">🏆 ¡COMPLETADO!</div>' : `<div class="mstate">${best ? `Mejor ronda: ${best} / ${WIN_ROUND}` : '¡Nuevo!'}</div>`)
         : `<div class="lockov"><span>🔒</span></div><div class="mstate lock">Gana en ${MAPS[i - 1].name}</div>`) +
-<<<<<<< HEAD
-      (open && best ? `<div class="medal">${won ? '🏆' : '🏅'} ${best}</div>` : ''));
-=======
-      `<div class="medal d${m.diff}">${DIFFS[m.diff].name}</div>`);
->>>>>>> Modficacion_pantanos_v2
+      `<div class="medal d${m.diff}">${DIFFS[m.diff].name}</div>` +
+      (eggMap() === m.id ? '<div class="eggbadge">🪙 +1000</div>' : ''));
     b.addEventListener('click', () => {
+      if (eggMode) { SFX.play('buy'); eggConfirm(i); return; }
       if (!mapUnlocked(i)) { SFX.play('error'); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; }
       menuMap = i; SFX.play('quack'); newGame(i, m.diff);
     });
@@ -49,6 +49,7 @@ function renderMaps() {
 
 /* ---------- Partida ---------- */
 function onNewGame() {
+  if (eggMap() === G.map.id) { G.money += 1000; setEgg('used'); setTimeout(() => { toast('🥚 ¡+1000 monedas del huevo dorado!', 4); if (typeof flyCoins === 'function') flyCoins(540, 360, 14); }, 600); }
   infoKey = ''; abKey = ''; tipKey = '';
   if (SETTINGS.autoStart) G.auto = true;
   buildShop(); hidePanel(); showScreen('scrGame'); updateControls();
@@ -282,7 +283,8 @@ $('#root').addEventListener('pointerdown', ev => {
   const p = rootPos(ev);
   if (curScreen === 'scrMenu' && ev.target.id === 'scrMenu' && Math.hypot(p.x - 640, p.y - 388) < 70) {
     SFX.init(); SFX.play('quack'); MENUFX.eggPop = 1; MENUFX.burst(640, 380, 60, true);
-    setTimeout(() => showScreen('scrMaps'), 450); return;
+    if (eggState() === 'none') setTimeout(eggPrize, 450);
+    return;
   }
   const btn = ev.target.closest && ev.target.closest('button');
   MENUFX.burst(p.x, p.y, btn ? 22 : 8, !!btn);
@@ -307,12 +309,26 @@ function saveProg(p) { try { localStorage.setItem('patosTD_prog', JSON.stringify
 function lvlInfo(xp) { let lvl = 1, need = 100, left = xp; while (left >= need) { left -= need; lvl++; need = 100 + (lvl - 1) * 60; } return { lvl, cur: left, need }; }
 function addXP(n) { const p = loadProg(); p.xp += n; saveProg(p); }
 function addEggs(n) { const p = loadProg(); p.eggs += n; saveProg(p); }
-function renderProg() {
-  const p = loadProg(), L = lvlInfo(p.xp);
-  $('#lvlNum').textContent = L.lvl;
-  $('#xpTxt').textContent = `${L.cur} / ${L.need}`;
-  $('#goldEggs').textContent = p.eggs;
-  requestAnimationFrame(() => { $('#xpFill').style.width = (L.cur / L.need * 100) + '%'; });
+function renderProg() { /* el menú ya no muestra nivel ni contador de huevos */ }
+
+/* ---------- Huevo dorado: 1000 monedas extra para una partida (una sola vez) ---------- */
+// estado guardado: nada = sin canjear · 'map:<id>' = pendiente en ese mapa · 'used' = ya gastado
+function eggState() { try { const v = localStorage.getItem('patosTD_egg2'); return !v ? 'none' : v === 'used' ? 'used' : 'pending'; } catch (e) { return 'used'; } }
+function eggMap() { try { const v = localStorage.getItem('patosTD_egg2') || ''; return v.startsWith('map:') ? v.slice(4) : null; } catch (e) { return null; } }
+function setEgg(v) { try { localStorage.setItem('patosTD_egg2', v); } catch (e) { /* nada */ } }
+let eggMode = false;
+// al pulsar el huevo: directamente a los 3 pantanos para elegir dónde va el extra
+function eggPrize() { SFX.play('win'); eggChooseMap(); }
+// lleva a la pantalla de mapas para elegir dónde canjearlas
+function eggChooseMap() { hidePanel(); eggMode = true; showScreen('scrMaps'); }
+function eggConfirm(i) {
+  const m = MAPS[i];
+  showPanel('¡VIGILA!', `Solo se puede canjear una vez. Las 1000 monedas extra serán para tu próxima partida en ${m.name} (${DIFFS[m.diff].name}).`,
+    [['🪙 Canjear', () => {
+      setEgg('map:' + m.id); hidePanel(); eggMode = false; renderMaps(); SFX.play('coin');
+      const card = document.querySelectorAll('#mapGrid .mapcard')[i]; if (card) card.classList.add('gotegg');
+      MENUFX.burst(260 + i * 380, 250, 80, true);
+    }], ['◀ Volver', hidePanel]], 'egg');
 }
 
 /* ---------- Medallones del menú (dibujos animados en canvas) ---------- */
@@ -392,8 +408,7 @@ function renderInfo(kind, from) {
       ['⬆️ Mejora', 'Pulsa un pato colocado para mejorarlo. Tiene 2 rutas, pero solo una puede pasar del nivel 1.'],
       ['⌨️ Atajos', '<kbd>1</kbd>-<kbd>8</kbd> elegir pato · <kbd>Espacio</kbd> ronda · <kbd>F</kbd> velocidad · <kbd>Z</kbd>/<kbd>X</kbd> mejorar · <kbd>P</kbd> pausa · <kbd>Esc</kbd> cancelar'],
       ['🐌 Plagas especiales', 'Los caracoles acorazados solo caen con explosiones o magia. Las camufladas solo las ven ciertos patos.'],
-      ['⭐ Progreso', 'Cada ronda superada da experiencia para subir de nivel. Cada 10 rondas ganas un huevo dorado.'],
-    ];
+      ];
     const g = document.createElement('div'); g.className = 'help'; body.append(g);
     cards.forEach(([t, d], i) => g.insertAdjacentHTML('beforeend', `<div class="helpcard" style="--i:${i}"><h4>${t}</h4>${d}</div>`));
   }
@@ -450,7 +465,7 @@ $('#setBody').addEventListener('click', ev => {
   if (a.dataset.act === 'help') { SFX.play('buy'); renderInfo('ayuda', 'scrSettings'); }
   else if (a.dataset.act === 'full') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); setTimeout(renderSettings, 300); }
   else if (a.dataset.act === 'reset') {
-    showPanel('¿BORRAR PROGRESO?', 'Se borrarán tu nivel, la experiencia, los huevos dorados y todos los récords. No se puede deshacer.', [
+    showPanel('¿BORRAR PROGRESO?', 'Se borrarán los mapas desbloqueados y todos los récords. No se puede deshacer.', [
       ['Cancelar', hidePanel],
       ['Borrar', () => { try { Object.keys(localStorage).filter(k => k.startsWith('patosTD_') && k !== 'patosTD_settings').forEach(k => localStorage.removeItem(k)); } catch (e) { /* nada */ } hidePanel(); toast('Progreso borrado', 2); }],
     ]);

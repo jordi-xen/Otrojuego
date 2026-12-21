@@ -501,7 +501,7 @@ function endRound() {
   if (bankTotal) { G.money += bankTotal; addText(W / 2, 90, `Intereses del banco +${bankTotal}`, '#b8f2a0', 18); }
   G.projs.length = 0; G.phoenixes.length = 0;
   saveBest();
-  if (typeof addXP === 'function') { addXP(20 + G.round * 4); if (G.round % 10 === 0) { addEggs(1); toast('🥚 ¡Has ganado un huevo dorado!', 3); } }
+  
   if (G.round >= WIN_ROUND && !G.won) {
     G.won = true; SFX.play('win'); confetti();
     const firstWin = !mapWon(G.mapIdx); setMapWon(G.mapIdx);

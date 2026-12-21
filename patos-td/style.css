@@ -481,11 +481,31 @@ button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
 @keyframes lockBob { 50% { transform: translateY(-6px) rotate(-4deg); } }
 .mapcard.nope { animation: nope .4s; }
 @keyframes nope { 20%, 60% { transform: translateX(-10px) rotate(-1deg); } 40%, 80% { transform: translateX(10px) rotate(1deg); } }
-<<<<<<< HEAD
-=======
 
 /* cartel de dificultad de cada mapa */
 .medal.d1 { background: linear-gradient(#ffc078, #ff7f11); border-color: #8a3a00; --sh: #8a3a00; }
 .medal.d2 { background: linear-gradient(#ff8a7a, #e0281b); border-color: #6e0a04; --sh: #6e0a04; }
 .medal { z-index: 2; font-size: 22px; padding: 6px 16px; }
->>>>>>> Modficacion_pantanos_v2
+
+/* ---------- Huevo dorado ---------- */
+#modal.egg .mpanel { max-width: 560px; }
+#modal.egg #mTitle { color: #ffd84a; --sh: #6b3a00; }
+#modal.egg #mText:empty { display: none; }
+#modal.egg #mBtns { flex-direction: column; align-items: center; gap: 12px; }
+#modal.egg #mBtns .btn { min-width: 320px; font-size: 26px; padding: 10px 22px; }
+
+/* ---------- Canjear el huevo dorado en un mapa ---------- */
+.eggbadge { position: absolute; top: -14px; left: -12px; z-index: 2; padding: 6px 16px; border-radius: 99px; transform: rotate(-8deg);
+  background: linear-gradient(#fff6a8, #ffd21f 45%, #f2a600); border: 4px solid #8a5300;
+  font: 22px 'Lilita One', sans-serif; color: #fff; text-shadow: -2px -2px 0 #8a5300, 2px -2px 0 #8a5300, -2px 2px 0 #8a5300, 2px 2px 0 #8a5300, 0 3px 0 rgba(0,0,0,.3);
+  box-shadow: 0 0 0 0 rgba(255,220,60,.7), 0 4px 0 rgba(0,0,0,.25); animation: eggGlow 1.6s ease-in-out infinite; }
+@keyframes eggGlow { 50% { box-shadow: 0 0 22px 6px rgba(255,220,60,.75), 0 4px 0 rgba(0,0,0,.25); } }
+.mapcard.gotegg .eggbadge { animation: eggPop .6s cubic-bezier(.2,1.8,.4,1), eggGlow 1.6s .6s ease-in-out infinite; }
+@keyframes eggPop { from { transform: scale(0) rotate(-40deg); } }
+#eggBanner { display: none; position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 3; padding: 8px 26px; border-radius: 99px;
+  background: linear-gradient(#fff6a8, #ffd21f 50%, #f2a600); border: 4px solid #8a5300; white-space: nowrap;
+  font: 30px 'Lilita One', sans-serif; color: #5a2e00; box-shadow: 0 5px 0 rgba(0,0,0,.25); animation: eggGlow 1.6s ease-in-out infinite; }
+#scrMaps.eggmode #eggBanner { display: block; }
+#scrMaps.eggmode .mapcard { cursor: pointer; }
+#scrMaps.eggmode .mapcard:hover { box-shadow: 0 0 0 6px #ffd21f, 0 0 30px 10px rgba(255,210,31,.6); }
+#scrMaps.eggmode .mapcard.locked { cursor: pointer; }

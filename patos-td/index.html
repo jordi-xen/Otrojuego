@@ -15,17 +15,10 @@
 
   <!-- ===== MENÚ PRINCIPAL ===== -->
   <section id="scrMenu" class="screen on">
-    <!-- progreso: nivel + experiencia + huevos dorados -->
-    <div class="topbar">
-      <div class="lvlbadge"><span id="lvlNum">1</span></div>
-      <div class="xpbar"><i id="xpFill"></i><b id="xpTxt">0 / 100</b></div>
-      <div class="goldegg">🥚<b id="goldEggs">0</b></div>
-    </div>
     <div class="logo">
       <div class="logo-top"><span style="--i:0">P</span><span style="--i:1">A</span><span style="--i:2">T</span><span style="--i:3">O</span><span style="--i:4">S</span></div>
       <div class="ribbon"><span>EN GUARDIA</span></div>
     </div>
-    <div class="eggtip">¡Pulsa el huevo dorado!</div>
 
     <!-- poste de señales izquierdo -->
     <div class="signpost left">
@@ -65,6 +58,7 @@
   <section id="scrMaps" class="screen">
     <button class="btn-round back" data-go="scrMenu" title="Volver">◀</button>
     <h2 class="title">ELIGE UN ESTANQUE</h2>
+    <div id="eggBanner">🥚 ¡Has ganado <b>1000 monedas</b>! Elige en qué pantano las quieres</div>
     <div id="mapGrid"></div>
   </section>
 
